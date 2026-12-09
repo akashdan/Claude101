@@ -100,3 +100,24 @@ def test_timed_tracks_have_enough_questions():
         if t.get("examSize"):
             pool = sum(len(c["quiz"]) for c in courses if c["track"] == t["id"])
             assert pool >= t["examSize"], f"{t['id']} has only {pool} questions"
+
+
+def test_no_obvious_answer_length_giveaways():
+    """The correct option shouldn't be dramatically longer than every distractor."""
+    worst = []
+    for c in build.load_courses():
+        for q in c["quiz"]:
+            right = len(q["options"][q["answer"]])
+            longest_wrong = max(len(o) for i, o in enumerate(q["options"]) if i != q["answer"])
+            if right > 2.2 * longest_wrong:
+                worst.append(f"{c['id']}: {q['q']}")
+    assert not worst, worst
+
+
+def test_lab_embeds_reference_real_labs():
+    ids = build.lab_ids()
+    assert len(ids) >= 9
+    for c in build.load_courses():
+        for l in c["lessons"]:
+            for lab in __import__("re").findall(r'data-lab="([a-z0-9-]+)"', l["html"]):
+                assert lab in ids, f"{c['id']} embeds unknown lab {lab}"

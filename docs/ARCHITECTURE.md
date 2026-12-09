@@ -1,6 +1,6 @@
 # Architecture
 
-Claude Academy has three layers: **content**, a **compiler**, and a **runtime**, which is a web app inside a thin native shell. Each layer can be understood, tested and replaced on its own.
+Cairn has three layers: **content**, a **compiler**, and a **runtime**, which is a web app inside a thin native shell. Each layer can be understood, tested and replaced on its own.
 
 ```
 ┌────────────────────────┐   ┌──────────────────────────┐   ┌──────────────────────────────┐
@@ -27,8 +27,8 @@ Learning paths ("tracks") and the glossary live in `build.py` (`TRACKS`, `GLOSSA
 | Stage | What happens |
 |---|---|
 | **Parse** | A line-based state machine reads directives. Directive lines inside fenced code blocks are ignored. |
-| **Render** | Lesson bodies → HTML with Python-Markdown (`fenced_code`, `codehilite`, `tables`). `> TIP:` / `> NOTE:` blockquotes become callouts. Plain text is extracted for search. |
-| **Validate** | Unique ids, known tracks, title/summary/takeaways present, ≥ 3 questions, exactly one correct option, no duplicate options, an explanation per question, a minimum lesson length, `https` links. Any problem stops the build with a precise location. |
+| **Render** | Lesson bodies → HTML with Python-Markdown (`fenced_code`, `codehilite`, `tables`). `> TIP:`, `> NOTE:` and `> EXAMPLE:` blockquotes become callouts. `[[lab:id]]` lines become lab cards. Plain text is extracted for search. |
+| **Validate** | Known lab ids in embeds, unique ids, known tracks, title/summary/takeaways present, ≥ 3 questions, exactly one correct option, no duplicate options, an explanation per question, a minimum lesson length, `https` links. Any problem stops the build with a precise location. |
 | **Bundle** | Course JSON, CSS (including Pygments styles) and `app.js` are inlined into `index.src.html`. `</` is escaped inside JSON so it can't close the script tag. |
 | **Catalog** | `--catalog docs/CURRICULUM.md` writes a human-readable index. CI fails if it's stale. |
 
@@ -48,6 +48,10 @@ A dependency-free single-page app (about 500 lines of ES5 for wide WebView compa
 - **Flashcards**: Leitner boxes 0–5 with intervals of 0, 1, 3, 7, 14 and 30 days. "Again" resets the card to box 0 and re-queues it in the same session.
 - **Search**: case-insensitive substring search over each lesson's title and plain text, with highlighted snippets.
 
+### Simulation labs (`curriculum/web/labs.js`)
+
+Each lab is a self-contained object (`id`, `title`, `courses`, `render(el, api)`) registered on `window.CAIRN_LABS`. The app renders labs at `#/lab/<id>`, lists them in the Labs hub and on related course pages, and fills `[[lab:<id>]]` embeds inside lessons. Labs receive a small API (`esc`, `toast`, `complete`) and award XP once on completion. The retrieval lab runs a real BM25 implementation. The retry lab is a deterministic, seeded simulation. All other figures are illustrative.
+
 ### Android shell (`app/`)
 
 - `MainActivity.kt`: a plain `Activity` with a `WebView` loading `file:///android_asset/index.html`. No AndroidX or third-party dependencies.
@@ -61,7 +65,7 @@ A dependency-free single-page app (about 500 lines of ES5 for wide WebView compa
 | Layer | Tool | Covers |
 |---|---|---|
 | Parser & validator | `pytest` (`curriculum/tests/test_build.py`) | directive parsing, code-fence handling, each validation rule, full curriculum validity, exam pool sizes |
-| App | Playwright (`curriculum/tests/smoke.mjs`) | renders every screen (~240), completes a lesson and a quiz, flashcard review, starts a timed mock, persists progress, fails on any JS error |
+| App | Playwright (`curriculum/tests/smoke.mjs`) | first-run onboarding, renders every screen (~260) including all labs, interacts with each lab, completes a lesson, a quiz and a lab, flashcard review, starts a timed mock, persists progress, fails on any JS error |
 | Android | Gradle build in CI | the shell compiles and packages for every push to `main` |
 
 ## CI/CD

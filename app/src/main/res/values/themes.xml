@@ -5,7 +5,7 @@
         <item name="android:navigationBarColor">@color/bg</item>
         <item name="android:colorAccent">@color/accent</item>
     </style>
-    <color name="bg">#0D0D0F</color>
-    <color name="accent">#E0805F</color>
-    <color name="icon_bg">#E0805F</color>
+    <color name="bg">#0B0E13</color>
+    <color name="accent">#2EC4B6</color>
+    <color name="icon_bg">#2EC4B6</color>
 </resources>

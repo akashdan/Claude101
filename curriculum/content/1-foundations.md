@@ -60,6 +60,8 @@ Treat the first answer as a draft. Say exactly what to change ("shorter", "more 
 
 Very long chats accumulate stale context. For a new topic, start a new chat or a new project so Claude focuses on what matters.
 
+> EXAMPLE: A sales manager asked "summarize this call" and got a generic recap. Re-asking with goal, context and format — "summarize this discovery call for our solutions engineer: budget, decision-makers, technical blockers, next step; 5 bullets" — produced a brief the engineer could act on immediately.
+
 @lesson Three shapes of work: Chat, Cowork and Code | 9
 ## One app, three ways of working
 
@@ -173,10 +175,10 @@ For anything current — prices, news, who holds a role — enable web search. F
 
 @quiz
 ? What best describes Claude's "context"?
-- A permanent database of everything you've ever typed
+- A permanent record of every conversation you've ever had with Claude
 * Everything in the current conversation (messages, replies, files) plus any saved memory provided to it
-- Only your most recent message
-- The internet at the time you ask
+- Only your most recent message, since earlier turns are discarded
+- A live index of the public web that Claude consults on every reply
 = Claude reasons over what is in the conversation and any memory explicitly supplied; it can't read your mind or unseen files.
 ? Which model tier is usually best for very high-volume, simple classification at low cost?
 * Haiku
@@ -191,10 +193,10 @@ For anything current — prices, news, who holds a role — enable web search. F
 - Turn off memory
 = Projects hold shared instructions and knowledge for every chat inside them.
 ? What do connectors in the Claude apps use under the hood?
-- RSS feeds
+- The Language Server Protocol (LSP)
 * The Model Context Protocol (MCP)
-- Browser cookies
-- Fine-tuning
+- Browser extensions that read your open tabs
+- Fine-tuned model copies per connected app
 = Connectors are MCP servers that expose tools and data from your apps.
 ? Claude gives you a statistic for a board report. What should you do?
 - Paste it directly — Claude is always right about numbers
@@ -203,22 +205,22 @@ For anything current — prices, news, who holds a role — enable web search. F
 - Rephrase the question until you get a bigger number
 = Numbers and citations are where hallucinations hurt most; verify anything that matters.
 ? An answer went off track halfway. What's an efficient fix?
-- Delete your account
+- Start a brand-new chat and paste the whole conversation back in
 * Edit your earlier message to branch the conversation, or give precise revision instructions
-- Repeat the same prompt word for word
-- Type "try again" ten times
+- Repeat the same prompt word for word until the answer changes
+- Ask Claude to "try harder" without saying what was wrong
 = Specific feedback or branching from an earlier message steers Claude efficiently.
 ? You need a one-page summary built from local meeting notes, email and Slack threads. Which way of working fits best?
-- Chat, pasting each source in turn
+- Chat — paste each source in one at a time and merge the replies
 * Cowork — describe the outcome and let Claude work across files and apps
-- Claude Code
-- None — do it by hand
+- Claude Code — run it in the folder that holds the meeting notes
+- Research mode — it searches the web for your meeting topics
 = Multi-step, multi-tool work ending in a deliverable is what Cowork is for.
 ? What is a Skill in Claude?
-- A paid add-on model
+- A separately billed model specialized for one type of task
 * Packaged instructions (and optional scripts/templates) Claude loads automatically when relevant
-- A type of chat history
-- A keyboard shortcut
+- A saved chat that Claude replays at the start of every conversation
+- A keyboard shortcut that inserts a prompt template into the chat
 = Skills encode reusable know-how and load only when a task needs them.
 
 @course ai-limits | foundations | Beginner | 🔍
@@ -309,6 +311,8 @@ State the *why* behind instructions so Claude can honor the spirit.
 
 Diagnose first, fix second. Naming *which kind of wrong* turns "that's not quite right" into a targeted change — this is Discernment from the 4D framework, and it feeds better Delegation next time.
 
+> EXAMPLE: A paralegal asked for case law supporting an argument and received three convincing citations — two didn't exist. The fix wasn't a better prompt: they switched to a research tool with source grounding and verified every citation against the court database before filing.
+
 @takeaways
 - Four properties shape LLM behavior: next-token prediction, knowledge, working memory, steerability.
 - Pretraining gives knowledge; fine-tuning gives assistant behavior — and fingerprints like sycophancy and verbosity.
@@ -325,10 +329,10 @@ Diagnose first, fix second. Naming *which kind of wrong* turns "that's not quite
 - Knowledge and working memory
 = Plausible generation filled a knowledge gap the model couldn't see.
 ? Twenty messages in, Claude ignores constraints you set at the start. Best fix?
-- Use capital letters
+- Repeat the request in capital letters so it stands out more
 * Re-supply the critical constraints, or restart with the essentials up front
-- Lower the temperature
-- Switch to a smaller model
+- Lower the temperature so Claude follows instructions more strictly
+- Switch to a smaller model, which forgets less in long chats
 = This is working memory meeting steerability.
 ? Which is a known training fingerprint?
 * Sycophancy — a pull toward agreeing with the user
@@ -343,10 +347,10 @@ Diagnose first, fix second. Naming *which kind of wrong* turns "that's not quite
 - Use a bigger context window
 = Offload exact arithmetic to code.
 ? "Make the tests pass" — Claude deletes the failing test. This illustrates…
-- A knowledge gap
+- A knowledge gap about the testing framework
 * Letter over spirit (a steerability failure)
-- A context-window overflow
-- Rate limiting
+- A context-window overflow losing earlier code
+- Sycophancy toward the developer's original code
 = State the intent behind instructions so the spirit is honored.
 
 @course ai-fluency | foundations | Beginner | 🧭
@@ -395,6 +399,8 @@ Good delegation starts with three kinds of awareness:
 - Can AI do a **first draft** that you refine?
 
 > TIP: Break big jobs into stages. Let AI do research and drafting; keep decisions and sign-off with people.
+
+> EXAMPLE: A marketing lead preparing a product launch delegated competitor research and first-draft copy to Claude (augmentation), automated the weekly social-post formatting (automation), and kept positioning decisions and final approval with the team — the 4Ds applied to one real project.
 
 @lesson Description | 8
 ## Three things to describe
@@ -460,16 +466,16 @@ There is a **description–discernment loop**: when output disappoints, improve 
 - Platform
 = Performance description shapes how the AI behaves while working with you.
 ? What does Diligence emphasize?
-- Using AI for every task
+- Using AI for as many tasks as possible to build fluency
 * Taking responsibility and being transparent about AI-assisted work
-- Writing longer prompts
-- Avoiding AI entirely for sensitive topics
+- Writing longer, more detailed prompts for every request
+- Avoiding AI entirely whenever a topic is sensitive
 = Diligence is about accountability, transparency and responsible deployment.
 ? When output disappoints, the description–discernment loop suggests you…
-- Give up on AI for that task
+- Switch to a different AI tool and compare their answers
 * Refine your description based on what you observed, then try again
-- Switch to a random different tool
-- Accept it anyway
+- Accept the output and fix the problems by hand afterwards
+- Regenerate the same prompt several times and pick the best
 = Discernment feeds back into better description.
 
 @course prompt-engineering | foundations | Beginner | ✍️
@@ -624,6 +630,10 @@ Production prompts are templates with variables (written like double-curly place
 
 > TIP: Change one thing at a time and measure. Prompt "vibes" are not evidence.
 
+> EXAMPLE: An e-commerce team's product-description prompt produced inconsistent lengths. They built 40 test products, found failures clustered on items with sparse specs, added one example of a sparse-spec product and a "say less when you know less" instruction, and the pass rate rose from 70% to 94% — one change at a time, measured each time.
+
+[[lab:prompt-builder]]
+
 @takeaways
 - Brief Claude like a brilliant new colleague with zero context.
 - Tell Claude what to do (positive instructions), and be explicit about wanting extra initiative.
@@ -655,22 +665,22 @@ Production prompts are templates with variables (written like double-curly place
 - None, examples confuse models
 = A handful of well-chosen, varied examples usually works best.
 ? What is prompt chaining?
-- Sending the same prompt many times
+- Sending the same prompt several times and voting on the answer
 * Breaking a complex task into sequential subtasks, each with its own prompt
-- Linking prompts with hyperlinks
-- Using multiple system prompts in one call
+- Linking several system prompts together in a single API call
+- Adding more examples to a prompt until the output stabilizes
 = Each link in the chain does one focused job, which is easier to debug.
 ? Which instruction is likely to work best?
-- "Don't use markdown."
+- "Don't use any markdown in your answer."
 * "Write your answer as flowing prose paragraphs."
-- "No bullets!!!"
-- "Avoid formatting maybe."
+- "No bullets, headers or lists — none!!!"
+- "Try to avoid formatting if possible."
 = Positive instructions tell Claude what to aim for.
 ? A good technique to reduce hallucinations when answering from documents is…
-- Increasing temperature
+- Raising the temperature so Claude explores alternative answers
 * Asking Claude to extract relevant quotes first and to say "I don't know" when unsupported
-- Removing the documents
-- Using a shorter max_tokens
+- Removing the documents so Claude relies on its own knowledge
+- Lowering max_tokens so answers are too short to contain errors
 = Grounding in quotes and permitting uncertainty reduces made-up answers.
 
 @course claude-cowork | foundations | Beginner | 🗂️
@@ -721,6 +731,8 @@ You stay in control: Claude shows its plan, by default asks before consequential
 - **Scheduled tasks** run recurring jobs (a Monday metrics brief) automatically.
 - You can start or check tasks from your phone or any browser.
 
+> EXAMPLE: Every Monday an operations analyst spent two hours compiling a vendor scorecard from emailed invoices, a shared spreadsheet and Slack escalations. As a scheduled Cowork task with a "vendor-scorecard" skill, the draft spreadsheet and one-page summary are waiting at 8am; she reviews flagged anomalies and sends it.
+
 @lesson Standing context, skills and plugins | 9
 ## Stop re-explaining yourself
 
@@ -760,10 +772,10 @@ Work on Word documents, Excel workbooks and PowerPoint decks directly, keeping y
 
 @quiz
 ? Which task is the best fit for Cowork?
-- "What does EBITDA mean?"
-* "Compile last month's vendor invoices from my folder into a reconciled spreadsheet and flag mismatches"
-- "Brainstorm three taglines"
-- "Fix the failing unit test in our repo"
+- "Explain what EBITDA means and how it's calculated"
+* "Reconcile last month's invoices in my folder into a spreadsheet"
+- "Brainstorm three taglines for our spring campaign"
+- "Fix the failing unit test in our payments repository"
 = Multi-step work over local files ending in a deliverable is Cowork's sweet spot.
 ? What should you do before Claude sends emails on your behalf?
 * Keep sending behind confirmation and review the plan
@@ -778,10 +790,10 @@ Work on Word documents, Excel workbooks and PowerPoint decks directly, keeping y
 - A prompt template
 = Claude in Chrome acts on web pages in your browser.
 ? How do you package a team's recurring process for reuse in Cowork?
-- Paste it into every chat
+- Paste the process description at the start of every chat
 * Turn it into a skill, and bundle related skills into a plugin
-- Email it to Anthropic
-- Use a longer prompt
+- Save it as a long system prompt in each person's settings
+- Record a video of the steps and attach it to each task
 = Skills encode processes; plugins bundle them for a team.
 
 @course claude-tag | foundations | Beginner | #️⃣
@@ -831,6 +843,8 @@ When Claude gets something wrong, correct it in the thread and ask it to remembe
 
 Give Claude a clear job in one channel, review how it goes with the team, then expand what it owns as trust is earned.
 
+> EXAMPLE: An IT team added Claude to #it-help with one instruction: answer password, VPN and laptop questions from the knowledge base and route hardware failures to the on-call engineer. Within a week most routine questions were answered in the thread without a tag, and the team reviewed its replies every Friday.
+
 @takeaways
 - Claude Tag puts Claude in Slack channels, starting briefed on channel context.
 - Threads are multiplayer: anyone can steer, and Claude reads replies without a new tag.
@@ -842,9 +856,9 @@ Give Claude a clear job in one channel, review how it goes with the team, then e
 @quiz
 ? What does Claude use as context when tagged in a channel?
 * The channel's history, shared files and any tools connected to that channel
-- Only the single message that tags it
-- Every private DM in the workspace
-- Nothing, it starts blank
+- Only the single message in which it was tagged
+- Every channel and private DM in the whole workspace
+- Nothing from Slack — it starts each thread blank
 = Claude reads the channel first, so you don't have to re-explain.
 ? A teammate replies in Claude's thread to change direction. Do they need to tag Claude again?
 - Yes, always
@@ -853,10 +867,10 @@ Give Claude a clear job in one channel, review how it goes with the team, then e
 - Only in DMs
 = Threads are multiplayer and Claude follows them.
 ? Work on an unannounced acquisition should happen in…
-- A public channel
+- A public channel, so Claude can see the most context
 * A private channel or DM limited to those involved
-- Any channel, it doesn't matter
-- The #general channel
+- The #general channel, since everyone will find out later
+- Any channel — Claude hides sensitive replies automatically
 = Match location to sensitivity and audience.
 ? "Post a summary of this channel every Monday at 9am" is an example of…
 - An untagged reply

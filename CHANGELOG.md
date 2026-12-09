@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+- **Renamed the app to Cairn**, with an original logo, color palette and app id (`com.cairnlearn.app`), to avoid confusion with official Anthropic properties. Existing browser progress migrates automatically.
+- Curriculum checked against the official course outlines: strict tool use, the forced `tool_choice` limits on the newest models, programmatic tool calling, prompt-caching economics, Claude Code steering (rewind, directed compaction, `/goal`, `/loop`, worktrees), verifying unsupervised runs, skills troubleshooting, subagent design, MCP resource templates and transport configuration.
+- Rewrote distractors for 282 quiz questions so the correct answer is no longer given away by its length.
+- Replaced examples that echoed official course case studies with original scenarios.
+
+### Added
+- **9 interactive simulation labs** with a Labs hub, lab cards in lessons and on course pages, XP and badges.
+- **Real-world examples** in 43 courses.
+- First-run **onboarding** with a goal-based learning plan on Home.
+- Accessibility: visible focus outlines, reduced-motion support, ARIA labels on navigation.
+- Tests for lab embeds and answer-length bias; the smoke test now drives every lab.
+
+
 ### Added
 - Professional repository setup: README with screenshots, architecture and content guides, release guide, MIT (code) and CC BY 4.0 (content) licenses, contributing guide, code of conduct, security policy, issue/PR templates, `CLAUDE.md` for AI-assisted contributions.
 - `build.py --check` and `--catalog`, with stricter validation (exactly one correct answer, explanations, duplicate options, https links, minimum lesson length).

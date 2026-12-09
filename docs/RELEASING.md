@@ -4,7 +4,7 @@ Every push to `main` that changes the app or content runs **Build APK**, which:
 
 1. Builds the course bundle from `curriculum/`.
 2. Builds debug and release APKs with `versionCode = <run number>` and `versionName = 1.0.<run number>`.
-3. Publishes a GitHub Release `v1.0.<run number>` with `ClaudeAcademy.apk` and `ClaudeAcademy.apk.sha256`.
+3. Publishes a GitHub Release `v1.0.<run number>` with `Cairn.apk` and `Cairn.apk.sha256`.
 
 You can also start it by hand: **Actions → Build APK → Run workflow**.
 

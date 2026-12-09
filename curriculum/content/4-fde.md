@@ -46,6 +46,8 @@ There is no official FDE exam, so this path uses a **competency blueprint** buil
 
 1. Role & discovery · 2. Architecture · 3. Production hardening · 4. Evals (Advanced path) · 5. Rollout & governance · 6. Stakeholders & teams · 7–8. Build two capstones, then take the timed final assessment twice.
 
+> EXAMPLE: A typical prompt: "A hospital network wants to cut discharge-summary writing time." A strong candidate asks who reads the summaries, what accuracy means clinically and what data can leave the network, then proposes a draft-and-review workflow with evals and clinician sign-off — before mentioning any model.
+
 @takeaways
 - The FDE path uses a weighted competency blueprint because there is no official FDE exam.
 - Heaviest competencies: solution architecture (20%) and production engineering (20%).
@@ -55,21 +57,21 @@ There is no official FDE exam, so this path uses a **competency blueprint** buil
 @quiz
 ? Which two FDE competencies carry the most weight in this path?
 * Solution architecture and production engineering
-- Capstones and rollout
-- Discovery and stakeholders
-- Glossary and flashcards
+- Capstone projects and enterprise rollout
+- Customer discovery and stakeholder delivery
+- Rollout decisions and customer discovery
 = Each is weighted 20%.
 ? In an FDE system-design interview, what should you do first?
-- Pick the largest model
+- Pick the most capable model for the job
 * Clarify the business outcome, users and constraints
-- Write code immediately
-- Draw the UI
+- Start writing code to show momentum
+- Sketch the user interface and screens
 = Outcome and constraints shape everything else.
 ? A strong scenario answer ends with…
-- A list of options and no opinion
+- A balanced list of options without taking a position
 * A recommendation with trade-offs, success metrics and risks
-- A request for more time
-- The most complex architecture
+- A request for more time to research the problem
+- The most sophisticated multi-agent architecture
 = FDEs are expected to recommend, not just enumerate.
 
 @course fde-role | fde | Competency 1 · 15% | 🚀
@@ -114,6 +116,8 @@ Rate each candidate on **value** (time/money saved, revenue), **feasibility** (d
 
 > TIP: Shadow the actual users. The documented process is rarely the real process.
 
+> EXAMPLE: An insurer asked for "a chatbot for agents". Shadowing call-center staff showed the real pain was 12 minutes per call spent searching policy documents. The engagement pivoted to a cited policy-search assistant inside the existing CRM — smaller, measurable, adopted within a month.
+
 @lesson Scoping and success metrics | 8
 ## Write a one-page scope
 
@@ -155,10 +159,10 @@ Agree on metrics **before** building — it prevents moving goalposts.
 
 @quiz
 ? What should discovery start from?
-- The newest model feature
+- The newest model features and what they unlock
 * The business process, users and how success is measured today
-- The cheapest vector database
-- A slide deck template
+- The cheapest vector database that fits the budget
+- A slide template the customer has used before
 = Value comes from solving a real, measurable business problem.
 ? Which use case should usually go first?
 * High value, high feasibility, low risk
@@ -173,16 +177,16 @@ Agree on metrics **before** building — it prevents moving goalposts.
 - Only if the project fails
 = Agreed metrics prevent moving goalposts.
 ? Best practice for prototype demos?
-- Hide failures
+- Use polished synthetic data and hide rough edges
 * Use real approved data and show failure modes with a plan
-- Promise 100% accuracy
-- Use only synthetic examples
+- Promise accuracy targets you expect to reach later
+- Show only the happy path to keep momentum
 = Honesty about limits builds credibility.
 ? A customer wants "an AI chatbot for everything." Best first move?
-- Build a general chatbot quickly
+- Build a general-purpose chatbot quickly to show value
 * Run discovery to find specific, high-value processes with measurable outcomes
-- Recommend fine-tuning
-- Ask for the largest budget
+- Recommend fine-tuning a model on all company data
+- Ask for the largest possible budget before scoping
 = Narrow, measurable use cases beat vague mandates.
 ? While shadowing users, you find the documented process differs from reality. You should…
 * Design for the real process and document the gap
@@ -198,39 +202,39 @@ Agree on metrics **before** building — it prevents moving goalposts.
 = High value, feasible, low risk, human in the loop.
 ? Which belongs in a one-page scope?
 * In/out of scope, success metrics, data needs, risks and milestones
-- The full source code
-- Every possible future feature
-- Only the budget
+- The full source code and deployment scripts
+- Every feature the customer might want later
+- Only the budget and the delivery date
 = A concise contract for the engagement.
 ? A stakeholder asks for 99.9% accuracy on day one. Best response?
-- Promise it
+- Agree, then tune prompts until you get close
 * Build an eval set, measure baseline, and agree a realistic target and escalation design
-- Refuse the project
-- Change the subject
+- Decline the project because LLMs can't be accurate
+- Avoid the topic until the pilot results are in
 = Commit to measured targets, not hopes.
 ? Which signal suggests an LLM is NOT the right tool?
 * The task is a deterministic rule with zero tolerance for variation
-- The task involves summarizing text
-- Inputs are unstructured documents
-- Users write in many languages
+- The task involves summarizing long unstructured text
+- Inputs arrive as scanned and inconsistent documents
+- Users write requests in many different languages
 = Deterministic rules belong in code.
 ? What's the main purpose of a prototype in week one?
-- Production launch
+- Launch to production users as early as possible
 * Learn quickly whether the approach works on real data and surface failure modes
-- Impress with animations
-- Finalize pricing
+- Impress executives with a polished interface
+- Lock in pricing and licensing with the customer
 = Prototypes reduce uncertainty.
 ? Which data should a prototype use?
-- Made-up examples only
+- Invented examples written by the engineering team
 * Real, approved sample data reviewed by domain experts
-- Production data without approval
-- No data
+- Full production data copied without approval
+- Public internet data unrelated to the customer
 = Realistic data, with permission.
 ? An FDE discovers a critical product gap in the platform. They should…
 * Work around it for the customer and feed it back to product with evidence
-- Hide it
-- Blame the customer
-- Abandon the project
+- Hide it so the customer stays confident
+- Tell the customer it's their data's fault
+- Pause the project until the platform changes
 = FDEs are product scouts.
 
 @course fde-architecture | fde | Competency 2 · 20% | 🏗️
@@ -255,6 +259,8 @@ Claude (Agent SDK or tool-use loop) + MCP servers for internal systems + sandbox
 ## Pattern 4 — Embedded copilot
 
 Claude inside an existing product: context from the current screen/record, a few safe actions, streaming UI.
+
+> EXAMPLE: A freight forwarder processes customs documents: Haiku classifies each upload, a strict extraction step fills the declaration schema, code checks totals and tariff codes, low-confidence fields go to a broker's review queue, and approved records post to the customs system — Pattern 2 end to end.
 
 @lesson Integrating enterprise systems | 8
 ## Prefer MCP for integrations
@@ -318,33 +324,33 @@ Many enterprise wins come from configuring existing products well — custom bui
 = Human review handles uncertain cases safely.
 ? Why wrap internal systems as MCP servers?
 * One integration can serve many MCP clients (apps, Claude Code, custom agents)
-- MCP is the only way to call REST APIs
-- It removes the need for auth
-- It makes models smarter
+- MCP is the only way Claude can call a REST API
+- MCP servers remove the need for authentication
+- Wrapping in MCP makes the model more capable
 = MCP gives reusable, standardized integrations.
 ? Which is a sensible model mix?
-- Opus for every step, always
+- The largest model for every step, always
 * Haiku for routing/extraction, Sonnet for main reasoning, Opus for the hardest steps
-- Haiku for the hardest reasoning only
-- Random model per request
+- The smallest model for the hardest reasoning only
+- A randomly chosen model per request for balance
 = Match model capability to step difficulty.
 ? Before building a custom app, consider whether…
 * Configuring Claude apps, skills or Claude Code solves the need
-- A blockchain is required
-- You can avoid evals
-- You can skip security review
+- A blockchain ledger is needed for auditability
+- You can skip evals for an internal-only tool
+- Security review can wait until after launch
 = The simplest solution that works usually wins.
 ? A bank needs an assistant over 2,000 changing policy documents with strict access rules. Core design?
 * Permission-aware hybrid RAG with citations and freshness indexing
-- Stuff all docs into every prompt
-- Fine-tune weekly
-- Computer use
+- Put every document into each prompt with caching
+- Fine-tune a model on the policies every week
+- Use computer use to browse the policy portal
 = Large, changing, access-controlled corpora need permission-aware retrieval.
 ? Bulk back-office extraction of last year's 400,000 forms should use…
 * The Message Batches API with schema validation and a review queue
-- Synchronous streaming calls
-- A chat UI
-- Manual copy-paste
+- Synchronous streaming calls in a tight loop
+- A chat UI where staff upload forms one by one
+- Computer use to click through each scanned form
 = Batch for bulk, validate everything.
 ? An embedded copilot inside a CRM should get context from…
 * The current record and screen state, plus a few safe actions
@@ -359,34 +365,34 @@ Many enterprise wins come from configuring existing products well — custom bui
 - Hard-coded passwords
 = Act as the user, with their permissions.
 ? Estimated cost per task is $0.40 and volume is 2M tasks/month. What's next?
-* Validate the budget with the customer and apply levers (routing, caching, batches) before committing
-- Ignore cost
-- Switch to Opus everywhere
-- Remove evals to save money
+* Check it against budget and apply cost levers before committing
+- Proceed — cost can be optimized after launch
+- Switch every step to the largest model for quality
+- Drop the eval suite to save on API spend
 = Cost at volume determines feasibility.
 ? When should you build a custom app instead of configuring Claude apps/skills/connectors?
-- Always
-* When the workflow is differentiated, needs embedding in a product, or requires scale/control the apps can't provide
-- Never
-- When the demo needs animations
+- Always — custom apps are more professional
+* When the workflow is differentiated or must be embedded in a product
+- Never — configuration covers every enterprise need
+- Whenever the demo would benefit from animations
 = Configure first; build when needed.
 ? A system of record has poor data quality. Best FDE action?
 * Flag it early, quantify impact, and include data cleanup or validation in scope
-- Hope the model fixes it
-- Ignore it
-- Delete the data
+- Rely on the model to correct the errors as it reads
+- Leave it out of scope since it's the customer's issue
+- Delete the inconsistent records before the pilot
 = LLMs amplify bad data.
 ? Which pattern suits an ops agent that must investigate but never change production?
 * Read-only tools by default, proposals for writes, human approval gate
-- Full admin access for speed
-- No tools at all
-- Write-only tools
+- Full admin access so it can fix issues it finds
+- No tools at all, only chat with the on-call engineer
+- Write-only tools so it can't read sensitive logs
 = Least privilege with approvals.
 ? Why keep model IDs and prompts in configuration?
 * To upgrade, roll back and A/B test without code changes
-- They're secret
-- It's faster at runtime
-- The API requires it
+- Because model IDs are secrets like API keys
+- Because configuration values load faster at runtime
+- Because the API rejects hard-coded model IDs
 = Configurability enables safe change.
 ? Haiku extracts fields; Sonnet reasons over them; Opus handles escalations. This is…
 * Model mixing by step difficulty
@@ -431,6 +437,8 @@ resource: Claude Academy · Claude Platform 101 — Context management | https:/
 
 Validate structured outputs against schemas; on failure retry with the validation error included in the prompt.
 
+> EXAMPLE: During a regional provider slowdown, a claims assistant automatically switched to its fallback configuration, showed users "responses may be slower right now", and queued non-urgent summaries for later — no outage page, and no duplicate claim updates thanks to idempotency keys.
+
 @lesson Observability | 8
 ## Trace every request
 
@@ -473,34 +481,34 @@ Treat model upgrades the same way: run the eval suite on the new model, compare 
 - Cache hit rate
 = TTFT is what users feel first; streaming improves it.
 ? An output fails JSON schema validation. Good recovery?
-- Crash
+- Crash the request and alert the on-call engineer
 * Retry with the validation error included so the model can fix it
-- Return it anyway
-- Switch to a random tool
+- Return the invalid output and let the client cope
+- Switch to a different tool and try again blindly
 = Feeding errors back enables self-correction.
 ? Why use idempotency keys for agent write actions?
 * So retries don't perform the same action twice
-- To speed up the model
-- To encrypt the prompt
-- They're required by MCP
+- To make the model generate answers faster
+- To encrypt the prompt before it's sent
+- Because the MCP spec requires them on every call
 = Agents and retries can repeat calls; idempotency prevents duplicates.
 ? A new model version is released. What should you do before switching?
-- Switch immediately
+- Switch immediately to get the improvements
 * Run your eval suite and compare quality, cost and latency
-- Wait a year
-- Rewrite all prompts from scratch
+- Wait a year until others report problems
+- Rewrite every prompt from scratch first
 = Evals make model migrations data-driven.
 ? p50 latency is fine but p99 is 25 seconds. What should you investigate?
-* Long-tail causes: huge inputs, long outputs, retries, slow tools or overloaded paths
-- Nothing; p50 is fine
-- The logo size
-- Temperature
+* Long-tail causes such as huge inputs, retries or slow tools
+- Nothing — the median shows users are fine
+- Whether temperature is set too high for p99
+- The UI theme's rendering time on slow phones
 = Tail latency hurts real users.
 ? Retry storms during a provider slowdown made things worse. What was missing?
 * Exponential backoff with jitter, retry caps and a circuit breaker
-- More parallel retries
-- Bigger prompts
-- Higher temperature
+- More parallel retries to get through faster
+- Bigger prompts so each request does more
+- Higher temperature to avoid identical requests
 = Uncontrolled retries amplify outages.
 ? An agent retried a "create ticket" call and created duplicates. Fix?
 * Idempotency keys on write tools
@@ -510,45 +518,45 @@ Treat model upgrades the same way: run the eval suite on the new model, compare 
 = Make writes safe to retry.
 ? Which trace field best helps attribute a quality drop to a change?
 * Prompt version and model ID on every request
-- The user's device color
-- Number of emojis
-- Time zone only
+- The user's device model and screen size
+- The number of words in the user's message
+- The time zone the request came from
 = Version everything you change.
 ? A prompt change should reach production by…
 * Code review, passing evals in CI, then feature-flag or A/B rollout
-- Editing in production directly
-- Emailing the new prompt
-- Waiting for complaints
+- Editing it directly in production when needed
+- Emailing the new prompt to the on-call engineer
+- Waiting to see whether users complain
 = Treat prompts as code.
 ? Users report wrong answers but dashboards show no errors. What's missing?
 * Quality signals: feedback, sampled LLM-judge scores, escalation rates
-- More CPU
-- Larger context
-- Fewer logs
+- More CPU and memory for the API servers
+- A larger context window for every request
+- Fewer logs so dashboards load faster
 = Errors ≠ quality; monitor quality explicitly.
 ? What should happen to failures clustered from production traces?
 * Become eval cases, then be fixed and verified before rollout
-- Be deleted
-- Be ignored if rare
-- Be shared on social media
+- Be deleted once the incident is closed
+- Be ignored if they affect under 1% of users
+- Be shared publicly as known issues only
 = The improvement flywheel.
 ? A downstream API is down. Best user experience?
 * Graceful degradation: explain the limitation, offer alternatives or queue the request
-- A blank screen
-- A stack trace
-- Pretend it worked
+- Show a blank screen until the API recovers
+- Show the raw stack trace so users can report it
+- Pretend the action worked and retry silently later
 = Degrade honestly.
 ? Logs contain customer PII from prompts. Best practice?
 * Redact or minimize sensitive fields and set retention limits
-- Keep everything forever
-- Make logs public
-- Disable all logging
+- Keep everything forever for debugging
+- Share logs openly with every engineer
+- Turn off all logging to avoid the issue
 = Observability without over-collection.
 ? What does streaming primarily improve?
 * Perceived latency (time to first token)
-- Accuracy
-- Cost
-- Context size
+- Answer accuracy and factual grounding
+- Total token cost of each request
+- The size of the usable context window
 = Users see output sooner.
 
 @course fde-delivery | fde | Competency 4 · 15% | 🤝
@@ -595,6 +603,8 @@ When an agent joins a team's shared space (for example Claude Tag in Slack), wor
 
 Agent drafts → person decides and refines → agent ships. Keep judgment calls (go/no-go, hiring, pricing) with people.
 
+> EXAMPLE: A product team launching a feature wrote its north star in the channel ("launch to 10% of users by Friday without raising support tickets"). Claude owned the daily metrics digest and release-notes drafts; people owned go/no-go. Midweek, Claude flagged a sign-up dip nobody had assigned it to watch.
+
 @lesson Communicating with executives | 7
 ## Lead with outcomes
 
@@ -627,10 +637,10 @@ Executives trust FDEs who flag risks early, quantify uncertainty and recommend *
 - Only good news
 = Lead with outcomes and a clear ask.
 ? What drives adoption most?
-- A flashier UI
+- A redesigned interface with more features
 * Champions, training, workflow redesign and acting on feedback
-- Mandating usage without support
-- Removing the old tools overnight
+- Mandating usage with no training or support
+- Removing the old tools overnight to force change
 = Change management is about people and process.
 ? Who should set a human-agent team's north star?
 * Humans
@@ -639,52 +649,52 @@ Executives trust FDEs who flag risks early, quantify uncertainty and recommend *
 - Nobody; it emerges
 = Humans set the goal; agents use it to be proactive.
 ? How should an agent's autonomy grow?
-- All at once on day one
+- All at once on day one, then reduced if needed
 * In proportion to demonstrated reliability
-- Never
-- Randomly
+- Never — agents should always need approval
+- On a fixed calendar regardless of performance
 = Gradual release builds justified trust.
 ? Security review is scheduled for the week before launch. Risk?
 * Late findings can block or delay launch — engage security at discovery
-- None
-- Security reviews are optional
-- It speeds things up
+- None — security reviews are a formality
+- Only that the review might take a few extra days
+- It speeds things up because the build is finished
 = Engage early.
 ? Which item belongs in a security packet?
 * Data-flow diagram, retention terms, access controls and threat model
-- The marketing deck
-- Team photos
-- Model weights
+- The marketing launch deck and messaging
+- Team biographies and the org chart
+- The model's weights and training data
 = Show how data is handled and protected.
 ? A pilot shows 30% time savings but users rarely use it. Likely issue?
 * Adoption: training, workflow fit or trust — investigate with users
-- The model is too accurate
-- Too many features
-- The logo
+- The model is too accurate for users to trust
+- The tool has too few features to be useful
+- The API is too slow for any real usage
 = Technology alone doesn't drive adoption.
 ? Which is a meaningful adoption metric?
 * Weekly active users completing real tasks, tied to the business metric
-- Number of logins only
-- Lines of code
-- Prompt length
+- Number of logins, regardless of activity
+- Lines of code written by the project team
+- Average prompt length across all users
 = Measure use that creates value.
 ? An executive update should open with…
 * The result (business outcome) and its evidence
-- The model architecture
-- A list of prompts
-- Apologies
+- The model architecture and technical design
+- A list of the prompts the team wrote
+- The issues the team ran into this month
 = Result → evidence → risk → ask.
 ? The data shows the use case isn't viable. The FDE should…
 * Recommend stopping or pivoting, with evidence
-- Hide the data
-- Keep building anyway
-- Blame the model
+- Keep the data internal and continue building
+- Keep building in case the next model fixes it
+- Attribute the result to model limitations only
 = Credibility comes from honesty.
 ? In a human-agent team, what does an agent need to be proactive?
 * A written north star and access to the team's written context
-- Admin rights everywhere
-- No goals
-- Secret instructions
+- Admin rights to every system the team uses
+- Freedom from any written goals or constraints
+- Private instructions the team can't see
 = Goals and information enable helpful initiative.
 ? Who keeps go/no-go decisions in a human-agent team?
 * People
@@ -711,7 +721,7 @@ Each decision scopes the next, so make them in this order.
 
 ## Start with an objective
 
-A good rollout objective has two halves: **what success looks like** and **the constraint that must hold**. Example: *"Every business unit uses Claude weekly by quarter-end, with zero security escalations from the regulated payments team."*
+A good rollout objective has two halves: **what success looks like** and **the constraint that must hold**. Example: *"70% of customer-facing staff use Claude weekly within 90 days, without any customer data flowing through unapproved connectors."*
 
 @lesson Settings that are hard to undo | 7
 ## Take extra care with four settings
@@ -737,6 +747,8 @@ Decide who may create and share skills, plugins and custom connectors — open t
 ## Spend
 
 Set caps per group, watch real usage, then tune. Name an owner for cap-increase requests so blocked users get answers quickly.
+
+> EXAMPLE: A fintech gave Engineering Claude Code and broad connectors in week one, kept its regulated Payments group on chat with three vetted connectors, and let only an approved builder group publish org-wide skills. Spend caps per group, with a named owner for increases, kept the rollout on budget.
 
 @lesson Visibility and adoption | 8
 ## What you can measure
@@ -764,9 +776,9 @@ Re-run the five decisions for it: which groups get it, what governance applies, 
 @quiz
 ? Why make Structure & Identity first?
 * Most other controls attach to the groups defined there
-- It's the easiest
-- It's optional
-- Spend depends on nothing
+- It's the quickest decision to get out of the way
+- It's optional for most enterprise rollouts
+- Spend caps must be set before anything else
 = Each decision scopes the ones after it.
 ? Which setting cannot be reversed?
 - Spend caps
@@ -775,28 +787,28 @@ Re-run the five decisions for it: which groups get it, what governance applies, 
 - Governance rules
 = Domain claiming brings personal accounts into the org permanently.
 ? A good rollout objective includes…
-- Only a license count
+- Only the number of licenses purchased
 * What success looks like and the constraint that must hold
-- A list of every prompt
-- The model's parameter count
+- A list of approved prompts for each team
+- The model's parameter count and version
 = Two halves: ambition plus constraint.
 ? Shortening data retention from 1 year to 30 days means…
-- Old conversations come back later
+- Older conversations are archived and can be restored
 * Conversations already deleted under the shorter window are gone for good
-- Nothing changes
-- Spend doubles
+- Nothing changes for conversations already stored
+- Spend roughly doubles for the storage migration
 = Retention changes aren't retroactively recoverable.
 ? Which decision scopes most other controls?
 * Structure & Identity (organizations and groups)
-- Visibility
-- Spend
-- Governance
+- Visibility (analytics and data retention)
+- Spend (caps and escalation owners)
+- Governance (who can share customizations)
 = Controls attach to groups.
 ? A regulated team needs tighter controls than others. Best mechanism?
 * A separate group with narrower surfaces, connectors and governance
-- One policy for everyone
-- Ban the regulated team
-- Rely on prompts
+- One identical policy for the whole company
+- Excluding the regulated team from the rollout
+- System-prompt rules telling Claude to be careful
 = Group-scoped controls.
 ? Who should be able to publish org-wide plugins in a conservative rollout?
 * Approved builders or admins
@@ -806,33 +818,33 @@ Re-run the five decisions for it: which groups get it, what governance applies, 
 = Governance balances speed and control.
 ? Users hit spend caps and are blocked. What's missing?
 * A named owner and process for cap escalations
-- More connectors
-- A bigger model
-- Domain claiming
+- More connectors so users get more value
+- A larger model so tasks finish faster
+- Domain claiming for personal accounts
 = Escalation ownership keeps work moving.
 ? A new Claude product launches. Rollout approach?
 * Re-run the five decisions for it before enabling broadly
-- Enable for everyone immediately
-- Ignore it
-- Disable all products
+- Enable it for everyone as soon as it's available
+- Ignore it until users request it formally
+- Disable all products until it's evaluated
 = Apply the same framework.
 ? Which adoption signal shows depth beyond logins?
 * Use of projects, skills and Cowork tasks across teams
-- Password resets
-- Number of browser tabs
-- Login count only
+- Number of password resets per month
+- Browser tabs open with Claude at once
+- Total login count across all users
 = Depth indicates real integration into work.
 ? Changing a live identity-provider group mapping will…
 * Shift access for every member covered by that mapping
-- Affect nobody
-- Only affect admins
-- Delete all data
+- Affect only users who join after the change
+- Affect only admins who manage the mapping
+- Delete existing conversations for that group
 = Group changes cascade.
 ? The rollout objective's "constraint" half is…
 * The condition that must hold, e.g. zero security escalations from a regulated unit
-- The license count
-- The model name
-- A slogan
+- The number of licenses the budget allows
+- The model version the company standardizes on
+- A short slogan for the internal launch
 = Ambition plus constraint.
 
 @course fde-capstone | fde | Competency 6 · 15% | 🏆
@@ -916,10 +928,10 @@ Publish code and write-ups on GitHub, record a 3-minute demo video, and be ready
 
 @quiz
 ? What makes a capstone convincing to interviewers?
-- A beautiful UI with no measurements
-* Measured results on an eval set, clear trade-offs and honest failure analysis
-- Using the most expensive model
-- Lines of code count
+- A polished UI with no measured results
+* Measured eval results and honest failure analysis
+- Using the most expensive model available
+- The number of lines of code written
 = Evidence and judgment matter more than polish.
 ? In the ops agent capstone, write actions like rollbacks should…
 - Run automatically for speed
@@ -929,27 +941,27 @@ Publish code and write-ups on GitHub, record a 3-minute demo video, and be ready
 = Irreversible operations need an approval gate.
 ? Why use a subagent for log analysis?
 * To isolate noisy exploration and keep the main agent's context clean
-- Subagents can't read logs
-- To double the cost
-- It's required by FastMCP
+- Because the main agent isn't allowed to read logs
+- To run more tokens and get a deeper analysis
+- Because FastMCP requires a subagent per tool
 = Context isolation is the key benefit.
 ? Your policy assistant's retrieval recall@5 is 0.7. Before tuning prompts you should…
 * Improve retrieval (chunking, hybrid search, contextual retrieval, reranking)
-- Switch to a bigger model
-- Remove citations
-- Increase temperature
+- Switch to a bigger model to compensate
+- Remove citations so answers look cleaner
+- Raise the temperature for more varied answers
 = Answers can't exceed retrieval quality.
 ? Invoice totals extracted as valid JSON don't match line items. Capstone fix?
 * Add semantic validation in code and route mismatches to review
-- Trust the model
-- Drop the totals field
-- Use a smaller font
+- Trust the model since the JSON is valid
+- Drop the totals field from the schema
+- Ask for the totals twice and average them
 = Validate meaning, not just shape.
 ? The ops agent capstone should prove "no unapproved writes" by…
 * Approval gates in code plus audit logs showing every write was approved
-- A promise in the README
-- A prompt instruction only
-- Not logging writes
+- A statement in the README promising it
+- A system-prompt instruction forbidding writes
+- Turning off write logging to reduce noise
 = Evidence of controls.
 ? Re-running the invoice pipeline on the same batch creates duplicate ERP entries. Fix?
 * Idempotent writes keyed by invoice ID
@@ -959,32 +971,32 @@ Publish code and write-ups on GitHub, record a 3-minute demo video, and be ready
 = Idempotency for safe re-runs.
 ? Which deliverable best convinces an interviewer about judgment?
 * A write-up of trade-offs, failure analysis and what you'd do next
-- A long list of libraries used
-- Screenshots only
-- The number of commits
+- A long list of libraries and frameworks used
+- Screenshots of the finished interface only
+- The total number of commits in the repo
 = Reasoning beats polish.
 ? For the policy assistant, cross-role data leaks are prevented by…
 * Filtering retrieval by the requesting user's role at query time
-- Asking the model not to reveal data
-- Hiding the UI
-- Using two models
+- Asking the model not to reveal other roles' data
+- Hiding restricted sections in the user interface
+- Running two separate models for the two roles
 = Enforce access in retrieval.
 ? The mock engagement's executive readout should be structured as…
 * Result → evidence → risk → ask
-- Architecture first
-- A demo only
-- A list of prompts
+- Architecture → tools → prompts → results
+- A live demo with no written summary
+- A list of every prompt the team used
 = Lead with outcomes.
 ? A capstone's eval set should include…
 * Typical, edge, adversarial and out-of-scope cases with expected outcomes
-- Only easy cases
-- Only one example
-- No expected outputs
+- Only easy cases that show the system working
+- A single representative example per feature
+- Inputs without expected outputs to stay flexible
 = Representative and challenging coverage.
 ? Why record a short demo video for each capstone?
 * It lets reviewers quickly see the system working end to end
-- It replaces evals
-- It's required by GitHub
-- It reduces cost
+- It replaces the need for an eval set
+- GitHub requires a video for public repos
+- It reduces the API cost of running the demo
 = Communication is part of the FDE skill set.
 

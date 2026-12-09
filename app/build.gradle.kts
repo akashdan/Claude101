@@ -9,11 +9,11 @@ val ciVersionName = System.getenv("APP_VERSION_NAME") ?: "1.0.0-dev"
 val releaseKeystore = System.getenv("SIGNING_KEYSTORE_PATH")?.let { file(it) }?.takeIf { it.exists() }
 
 android {
-    namespace = "com.claudeacademy.app"
+    namespace = "com.cairnlearn.app"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.claudeacademy.app"
+        applicationId = "com.cairnlearn.app"
         minSdk = 26
         targetSdk = 34
         versionCode = ciVersionCode

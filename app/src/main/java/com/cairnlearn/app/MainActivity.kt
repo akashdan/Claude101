@@ -1,4 +1,4 @@
-package com.claudeacademy.app
+package com.cairnlearn.app
 
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -17,7 +17,7 @@ import android.webkit.WebViewClient
 class MainActivity : Activity() {
 
     private lateinit var web: WebView
-    private val prefs by lazy { getSharedPreferences("claude_academy", Context.MODE_PRIVATE) }
+    private val prefs by lazy { getSharedPreferences("cairn", Context.MODE_PRIVATE) }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -25,7 +25,7 @@ class MainActivity : Activity() {
         applyBars(true)
 
         web = WebView(this).apply {
-            setBackgroundColor(Color.parseColor("#0D0D0F"))
+            setBackgroundColor(Color.parseColor("#0B0E13"))
             overScrollMode = View.OVER_SCROLL_NEVER
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -63,7 +63,7 @@ class MainActivity : Activity() {
 
     @Suppress("DEPRECATION")
     private fun applyBars(dark: Boolean) {
-        val bg = if (dark) Color.parseColor("#0D0D0F") else Color.parseColor("#F7F4EF")
+        val bg = if (dark) Color.parseColor("#0B0E13") else Color.parseColor("#F4F6F9")
         window.statusBarColor = bg
         window.navigationBarColor = bg
         var flags = window.decorView.systemUiVisibility

@@ -11,6 +11,7 @@ Please **don't open a public issue** for security problems. Use GitHub's private
 ## Security model
 
 - The Android app requests **no permissions** — in particular, no `INTERNET` permission. It can't send data anywhere.
+- Simulation labs run entirely in the page with no network access.
 - All content is bundled at build time. The WebView loads only `file:///android_asset/index.html`. Other links are handed to the system browser.
 - Progress is stored in the app's private `SharedPreferences`. Backups are a code the user copies manually.
 - Content strings are HTML-escaped before rendering. Lesson HTML is generated at build time from reviewed Markdown.

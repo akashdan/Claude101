@@ -1,6 +1,6 @@
 # Code of Conduct
 
-We want Claude Academy to be a welcoming place to learn and contribute, whatever your experience, background or identity.
+We want Cairn to be a welcoming place to learn and contribute, whatever your experience, background or identity.
 
 ## Expected behavior
 

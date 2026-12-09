@@ -1,19 +1,20 @@
 (function () {
   "use strict";
   var D = window.ACADEMY_DATA;
-  var TRACKS = D.tracks, COURSES = D.courses, GLOSSARY = D.glossary;
+  var TRACKS = D.tracks, COURSES = D.courses, GLOSSARY = D.glossary, LABS = window.CAIRN_LABS || [];
+  var labById = {}; LABS.forEach(function (l) { labById[l.id] = l; });
   var byId = {}; COURSES.forEach(function (c) { byId[c.id] = c; });
   var $app = document.getElementById("app");
 
   /* ---------- storage (offline, localStorage with memory fallback) ---------- */
-  var KEY = "claude_academy_v1", mem = null;
+  var KEY = "cairn_v1", OLD_KEY = "claude_academy_v1", mem = null;
   function blank() {
-    return { done: {}, quiz: {}, xp: 0, streak: { n: 0, last: "" }, bookmarks: [], notes: {}, cards: {}, activity: {}, last: null,
+    return { done: {}, quiz: {}, labs: {}, onboarded: false, xp: 0, streak: { n: 0, last: "" }, bookmarks: [], notes: {}, cards: {}, activity: {}, last: null,
       settings: { theme: "dark", fs: 16, goal: 40 } };
   }
   function load() {
     try { if (window.AndroidBridge && AndroidBridge.load) { var n = AndroidBridge.load(); if (n) return Object.assign(blank(), JSON.parse(n)); } } catch (e) {}
-    try { var s = JSON.parse(localStorage.getItem(KEY)); if (s) return Object.assign(blank(), s); } catch (e) {}
+    try { var s = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY)); if (s) return Object.assign(blank(), s); } catch (e) {}
     return mem || blank();
   }
   var S = load();
@@ -59,10 +60,10 @@
     size = size || 56; stroke = stroke || 6; var r = (size - stroke) / 2, c = 2 * Math.PI * r;
     return '<svg width="' + size + '" height="' + size + '"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="var(--surface2)" stroke-width="' + stroke + '"/>' +
       '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="url(#g)" stroke-linecap="round" stroke-width="' + stroke + '" stroke-dasharray="' + c + '" stroke-dashoffset="' + (c * (1 - Math.min(pct, 100) / 100)) + '"/>' +
-      '<defs><linearGradient id="g"><stop offset="0" stop-color="#e0805f"/><stop offset="1" stop-color="#f2b36d"/></linearGradient></defs></svg>';
+      '<defs><linearGradient id="g"><stop offset="0" stop-color="#2ec4b6"/><stop offset="1" stop-color="#7aa2ff"/></linearGradient></defs></svg>';
   }
   function confetti() {
-    var w = document.createElement("div"); w.className = "confetti"; var cols = ["#e0805f", "#f2b36d", "#5fc79a", "#a78bfa", "#7aa7ff"];
+    var w = document.createElement("div"); w.className = "confetti"; var cols = ["#2ec4b6", "#7aa2ff", "#5fc79a", "#a78bfa", "#f2c94c"];
     for (var i = 0; i < 60; i++) { var p = document.createElement("i"); p.style.left = Math.random() * 100 + "%"; p.style.background = cols[i % 5]; p.style.animationDelay = Math.random() * .6 + "s"; p.style.transform = "rotate(" + Math.random() * 360 + "deg)"; w.appendChild(p); }
     document.body.appendChild(w); setTimeout(function () { w.remove(); }, 3200);
   }
@@ -77,7 +78,7 @@
     var th = S.settings.theme; if (th === "auto") th = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", th);
     document.documentElement.style.setProperty("--fs", S.settings.fs + "px");
-    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = th === "light" ? "#f7f4ef" : "#0d0d0f";
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = th === "light" ? "#f4f6f9" : "#0b0e13";
     if (window.AndroidBridge && AndroidBridge.setDark) try { AndroidBridge.setDark(th !== "light"); } catch (e) {}
   }
 
@@ -90,13 +91,15 @@
     more: sv('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
     search: sv('<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>')
   };
+  var LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="25" rx="11" ry="4.2" fill="#fff" opacity=".95"/><ellipse cx="15" cy="17.6" rx="8" ry="3.6" fill="#fff" opacity=".85"/><ellipse cx="17" cy="11" rx="5.4" ry="3" fill="#fff" opacity=".75"/><circle cx="16.5" cy="5.4" r="2.4" fill="#fff" opacity=".65"/></svg>';
   /* ---------- router ---------- */
   var routes = {}, stack = [];
   function go(h) { location.hash = h; }
   function route() {
     var h = location.hash.replace(/^#\/?/, "") || "home"; var parts = h.split("/"); var name = parts[0];
+    if (!S.onboarded && name !== "onboard") { name = "onboard"; parts = ["onboard"]; }
     var fn = routes[name] || routes.home; window.scrollTo(0, 0);
-    var tab = { home: "home", learn: "learn", track: "learn", course: "learn", lesson: "learn", quiz: "practice", practice: "practice", flash: "practice", exam: "practice", glossary: "practice", progress: "progress", cert: "progress", more: "more", search: "more", bookmarks: "more" }[name] || "home";
+    var tab = { home: "home", learn: "learn", track: "learn", course: "learn", lesson: "learn", quiz: "practice", practice: "practice", flash: "practice", exam: "practice", glossary: "practice", labs: "practice", lab: "practice", progress: "progress", cert: "progress", more: "more", search: "more", bookmarks: "more" }[name] || "home";
     nav(tab);
     $app.innerHTML = ""; var v = document.createElement("div"); v.className = "fade"; $app.appendChild(v);
     fn(v, parts.slice(1).map(decodeURIComponent));
@@ -110,7 +113,7 @@
   function nav(active) {
     var n = document.getElementById("nav");
     var items = [["home", ICON.home, "Home"], ["learn", ICON.learn, "Learn"], ["practice", ICON.practice, "Practice"], ["progress", ICON.progress, "Progress"], ["more", ICON.more, "More"]];
-    n.innerHTML = items.map(function (i) { return '<button class="' + (i[0] === active ? "on" : "") + '" data-go="' + i[0] + '"><span class="ni">' + i[1] + '</span>' + i[2] + '</button>'; }).join("");
+    n.innerHTML = items.map(function (i) { return '<button class="' + (i[0] === active ? "on" : "") + '" data-go="' + i[0] + '"' + (i[0] === active ? ' aria-current="page"' : "") + ' aria-label="' + i[2] + '"><span class="ni" aria-hidden="true">' + i[1] + '</span>' + i[2] + '</button>'; }).join("");
   }
   function top(title, back, extra) {
     return '<div class="topbar">' + (back ? '<button class="iconbtn" data-back aria-label="Back">←</button>' : '') + '<h1>' + esc(title) + '</h1>' + (extra || "") + '</div>';
@@ -122,16 +125,44 @@
     else go(t.getAttribute("data-go"));
   });
 
+
+  /* ---------- onboarding ---------- */
+  var GOALS = [
+    ["use", "🌱", "Use Claude well at work", "Prompting, AI fluency, Cowork and Claude Tag", "foundations"],
+    ["build", "🔧", "Build apps and agents", "API, tool use, MCP, Claude Code, agents", "builder"],
+    ["cert", "🎓", "Pass a Claude certification", "Developer and Architect exam prep with timed mocks", "dev-cert"],
+    ["fde", "🚀", "Become a Forward Deployed Engineer", "Architecture, production and customer delivery", "fde"]
+  ];
+  routes.onboard = function (v) {
+    document.getElementById("nav").style.display = "none";
+    var pick = S.goal || "use";
+    function draw() {
+      v.innerHTML = '<div class="onb"><div class="logo big-logo">' + LOGO + '</div><h1>Cairn</h1><p class="s">A guided, offline path to mastering Claude — from your first prompt to shipping production agents.</p>' +
+        '<div class="sec"><h3>What brings you here?</h3></div>' + GOALS.map(function (g) {
+          return '<button class="card tap goal ' + (pick === g[0] ? "sel" : "") + '" data-g="' + g[0] + '" aria-pressed="' + (pick === g[0]) + '"><div class="row"><div class="ico">' + g[1] + '</div><div class="grow"><div class="t">' + g[2] + '</div><div class="s">' + g[3] + '</div></div><span class="radio"></span></div></button>'; }).join("") +
+        '<label class="sl" style="margin-top:16px"><span>Your name (optional, for certificates)</span></label><input class="input" id="nm" maxlength="40" value="' + esc(S.settings.name || "") + '" placeholder="e.g. Priya">' +
+        '<button class="btn" id="go" style="margin-top:16px">Start learning</button><p class="disclaimer">Independent study companion · not affiliated with Anthropic · works fully offline</p></div>';
+      v.querySelectorAll(".goal").forEach(function (b) { b.onclick = function () { pick = b.getAttribute("data-g"); draw(); }; });
+      v.querySelector("#go").onclick = function () {
+        S.goal = pick; S.onboarded = true; S.settings.name = v.querySelector("#nm").value.trim(); save();
+        document.getElementById("nav").style.display = ""; go("home");
+      };
+    }
+    draw();
+  };
+  function goalTrack() { var g = GOALS.filter(function (x) { return x[0] === S.goal; })[0]; return g ? TRACKS.filter(function (t) { return t.id === g[4]; })[0] : null; }
   /* ---------- views ---------- */
   routes.home = function (v) {
     var tt = totals(), hr = new Date().getHours();
     var greet = hr < 5 ? "Burning the midnight oil" : hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
     var todayXP = S.activity[today()] || 0, goalPct = Math.round(100 * todayXP / S.settings.goal);
     var cont = nextLesson();
-    var h = '<div class="topbar"><div class="logo">✳</div><h1>Claude Academy</h1><button class="iconbtn" data-go="search" aria-label="Search">' + ICON.search + '</button></div>';
+    var h = '<div class="topbar"><div class="logo">' + LOGO + '</div><h1>Cairn</h1><button class="iconbtn" data-go="search" aria-label="Search">' + ICON.search + '</button></div>';
     h += '<div class="hero"><p class="hi">' + greet + '</p><h2>Master Claude, from first prompt to forward deployed.</h2>' +
       '<div class="statrow"><div class="stat"><b>🔥 ' + streakNow() + '</b><span>Day streak</span></div><div class="stat"><b>' + S.xp + '</b><span>Total XP</span></div><div class="stat"><b>' + tt.done + '/' + tt.lessons + '</b><span>Lessons</span></div></div></div>';
     h += '<div class="card" style="margin-top:12px"><div class="row"><div class="ring">' + ring(goalPct) + '</div><div class="grow"><div class="t">Daily goal</div><div class="s">' + todayXP + ' / ' + S.settings.goal + ' XP today' + (goalPct >= 100 ? ' · Goal met ✓' : '') + '</div></div></div></div>';
+    var gt = goalTrack();
+    if (gt) { var gp = trackProgress(gt.id); h += '<div class="sec"><h3>Your plan</h3><button data-go="onboard">Change</button></div><button class="card track-card tap" style="--glow:' + gt.glow + '" data-go="track/' + gt.id + '"><div class="row"><div class="ico">' + gt.icon + '</div><div class="grow"><div class="t">' + esc(gt.title) + '</div><div class="s">' + gp.done + '/' + gp.total + ' courses · ' + esc(gt.level) + '</div></div><span class="chip acc">' + gp.pct + '%</span></div><div class="bar"><i style="width:' + gp.pct + '%"></i></div></button>'; }
     if (cont) {
       h += '<div class="sec"><h3>' + (Object.keys(S.done).length ? "Continue learning" : "Start here") + '</h3></div>' +
         '<button class="card continue tap" data-go="lesson/' + cont.c.id + '/' + cont.l.id + '"><div class="row"><div class="ico">' + cont.c.icon + '</div><div class="grow"><div class="s">' + esc(cont.c.title) + '</div><div class="t">' + esc(cont.l.title) + '</div><div class="s">' + cont.l.minutes + ' min read</div></div><b style="font-size:1.4rem">→</b></div></button>';
@@ -145,7 +176,7 @@
       '<button class="card tap" data-go="flash/all"><div class="ico">🃏</div><div class="t" style="margin-top:10px">Flashcards</div><div class="s">' + dueCards("all").length + ' due</div></button>' +
       '<button class="card tap" data-go="exam/all"><div class="ico">🎯</div><div class="t" style="margin-top:10px">Mock exam</div><div class="s">30 mixed questions</div></button>' +
       '<button class="card tap" data-go="glossary"><div class="ico">📖</div><div class="t" style="margin-top:10px">Glossary</div><div class="s">' + GLOSSARY.length + ' terms</div></button>' +
-      '<button class="card tap" data-go="bookmarks"><div class="ico">🔖</div><div class="t" style="margin-top:10px">Saved</div><div class="s">' + S.bookmarks.length + ' bookmarks</div></button></div>';
+      '<button class="card tap" data-go="labs"><div class="ico">🧪</div><div class="t" style="margin-top:10px">Labs</div><div class="s">' + LABS.length + ' simulations</div></button></div>';
     h += '<p class="disclaimer">✈︎ Works fully offline · ' + COURSES.length + ' courses · ' + tt.lessons + ' lessons · ' + tt.questions + ' quiz questions</p>';
     v.innerHTML = h;
   };
@@ -195,6 +226,8 @@
       var d = S.done[lk(c.id, l.id)];
       h += '<button class="card lesson-item tap ' + (d ? "done" : "") + '" data-go="lesson/' + c.id + '/' + l.id + '"><div class="row"><div class="num">' + (d ? "✓" : i + 1) + '</div><div class="grow"><div class="t">' + esc(l.title) + '</div><div class="s">' + l.minutes + ' min read</div></div><span style="color:var(--faint)">›</span></div></button>';
     });
+    var cl = labsFor(c.id);
+    if (cl.length) h += '<div class="sec"><h3>Hands-on labs</h3></div>' + cl.map(labCard).join("");
     h += '<div class="sec"><h3>Assess</h3></div><button class="card tap" data-go="quiz/' + c.id + '"><div class="row"><div class="ico">📝</div><div class="grow"><div class="t">Course quiz</div><div class="s">' + c.quiz.length + ' questions · pass at 70% · +' + c.quiz.length * 5 + ' XP</div></div><span style="color:var(--faint)">›</span></div></button>';
     h += '<button class="card tap" data-go="flash/' + c.id + '"><div class="row"><div class="ico">🃏</div><div class="grow"><div class="t">Flashcards</div><div class="s">Spaced repetition for this course</div></div><span style="color:var(--faint)">›</span></div></button>';
     if (c.link || c.resources.length) {
@@ -219,7 +252,8 @@
     h += '<div class="btnrow">' + (i > 0 ? '<button class="btn ghost" data-go="lesson/' + c.id + '/' + c.lessons[i - 1].id + '">← Prev</button>' : '') +
       '<button class="btn" id="complete">' + (nxt ? (done ? "Next lesson →" : "Complete & continue →") : (done ? "Take the quiz →" : "Complete & take quiz →")) + '</button></div>';
     v.innerHTML = h;
-    v.querySelectorAll("pre").forEach(function (pre) {
+    fillLabCards(v);
+    v.querySelectorAll("article pre").forEach(function (pre) {
       var wrap = pre.parentNode.classList.contains("hl") ? pre.parentNode : pre;
       var w = document.createElement("div"); w.className = "codewrap"; wrap.parentNode.insertBefore(w, wrap); w.appendChild(wrap);
       var b = document.createElement("button"); b.className = "copy"; b.textContent = "Copy"; b.setAttribute("data-copy", ""); w.appendChild(b);
@@ -239,6 +273,34 @@
     window.addEventListener("scroll", onScroll, { passive: true });
   };
 
+
+  /* ---------- labs ---------- */
+  function labsFor(cid) { return LABS.filter(function (l) { return l.courses.indexOf(cid) >= 0; }); }
+  function labCard(l) {
+    var done = S.labs[l.id];
+    return '<button class="card tap" data-go="lab/' + l.id + '"><div class="row"><div class="ico">' + l.icon + '</div><div class="grow"><div class="t">' + esc(l.title) + '</div><div class="s">Simulation lab · ~' + l.mins + ' min</div></div>' + (done ? '<span class="chip good">✓ Done</span>' : '<span class="chip acc">+15 XP</span>') + '</div></button>';
+  }
+  routes.labs = function (v) {
+    var n = LABS.filter(function (l) { return S.labs[l.id]; }).length;
+    var h = top("Simulation labs", true);
+    h += '<div class="chead"><div class="big">🧪</div><h2>Learn by doing</h2><p>Interactive simulations of the systems you study: agent loops, retrieval, context budgets, retries, injection defenses, Claude Code permissions, MCP messages and model selection. Everything runs offline.</p><span class="chip">' + n + " / " + LABS.length + ' completed</span>' + '<div class="bar"><i style="width:' + Math.round(100 * n / Math.max(1, LABS.length)) + '%"></i></div></div>';
+    h += '<div class="sec"><h3>All labs</h3></div>' + LABS.map(labCard).join("");
+    v.innerHTML = h;
+  };
+  routes.lab = function (v, a) {
+    var l = labById[a[0]]; if (!l) return go("labs");
+    v.innerHTML = top(l.title, true) + '<p class="s" style="margin-top:-6px">' + esc(l.summary) + '</p><div id="labroot" class="lab"></div>' +
+      '<div class="sec"><h3>Related courses</h3></div>' + l.courses.filter(function (c) { return byId[c]; }).map(function (c) { var cc = byId[c]; return '<button class="card tap" data-go="course/' + cc.id + '"><div class="row"><div class="ico">' + cc.icon + '</div><div class="grow"><div class="t">' + esc(cc.title) + '</div><div class="s">' + esc(cc.level) + '</div></div></div></button>'; }).join("") +
+      '<p class="disclaimer">Lab figures are illustrative teaching values, not benchmarks or prices.</p>';
+    try {
+      l.render(v.querySelector("#labroot"), { esc: esc, toast: toast, go: go,
+        isDone: function () { return !!S.labs[l.id]; },
+        complete: function () { if (!S.labs[l.id]) { S.labs[l.id] = Date.now(); addXP(15); toast("Lab complete · +15 XP"); confetti(); } } });
+    } catch (e) { v.querySelector("#labroot").innerHTML = '<div class="empty">This lab failed to load.</div>'; }
+  };
+  function fillLabCards(root) {
+    root.querySelectorAll(".labcard[data-lab]").forEach(function (d) { var l = labById[d.getAttribute("data-lab")]; if (l) d.innerHTML = '<div class="labcard-in">' + labCard(l) + '</div>'; });
+  }
   /* ---------- quiz engine (course quiz + exams) ---------- */
   function runQuiz(v, opts) {
     var qs = opts.questions, idx = 0, score = 0, answers = [], deadline = opts.minutes ? Date.now() + opts.minutes * 60000 : 0, timer = null, done = false;
@@ -373,6 +435,8 @@
 
   routes.practice = function (v) {
     var h = top("Practice");
+    var nl = LABS.filter(function (l) { return S.labs[l.id]; }).length;
+    h += '<button class="card continue tap" data-go="labs" style="margin-bottom:10px"><div class="row"><div class="ico">🧪</div><div class="grow"><div class="t">Simulation labs</div><div class="s">' + LABS.length + ' interactive labs · ' + nl + ' completed</div></div><b style="font-size:1.4rem">→</b></div></button>';
     h += '<div class="grid2"><button class="card tap" data-go="flash/all"><div class="ico">🃏</div><div class="t" style="margin-top:10px">Daily review</div><div class="s">' + dueCards("all").length + ' cards due</div></button>' +
       '<button class="card tap" data-go="exam/all"><div class="ico">🎯</div><div class="t" style="margin-top:10px">Mock exam</div><div class="s">' + (S.quiz["exam:all"] ? "Best " + S.quiz["exam:all"].best + "%" : "30 questions") + '</div></button></div>';
     h += '<div class="sec"><h3>Path exams</h3></div>';
@@ -432,7 +496,7 @@
     var badges = [
       ["🌱", "First lesson", tt.done >= 1], ["📚", "10 lessons", tt.done >= 10], ["🧠", "Halfway", tt.done >= tt.lessons / 2],
       ["🔥", "3-day streak", S.streak.n >= 3], ["⚡", "7-day streak", S.streak.n >= 7], ["💯", "Perfect quiz", Object.keys(S.quiz).some(function (k) { return S.quiz[k].best === 100; })],
-      ["🎯", "Mock exam pass", S.quiz["exam:all"] && S.quiz["exam:all"].best >= 70], ["🃏", "50 cards", Object.keys(S.cards).length >= 50], ["✍️", "Note taker", Object.keys(S.notes).length >= 5]
+      ["🎯", "Mock exam pass", S.quiz["exam:all"] && S.quiz["exam:all"].best >= 70], ["🃏", "50 cards", Object.keys(S.cards).length >= 50], ["✍️", "Note taker", Object.keys(S.notes).length >= 5], ["🧪", "Lab explorer", Object.keys(S.labs).length >= 3], ["🔬", "Lab master", LABS.length > 0 && Object.keys(S.labs).length >= LABS.length]
     ].concat(TRACKS.map(function (t) { var p = trackProgress(t.id); return [t.icon, t.short, p.done === p.total]; }));
     h += '<div class="sec"><h3>Badges</h3></div><div class="badges">' + badges.map(function (b) { return '<div class="badge ' + (b[2] ? "on" : "") + '"><span class="e">' + b[0] + '</span>' + esc(b[1]) + '</div>'; }).join("") + '</div>';
     v.innerHTML = h;
@@ -443,7 +507,7 @@
     var p = trackProgress(t.id), name = S.settings.name || "Claude Learner";
     var h = top("Certificate", true);
     if (p.done !== p.total) { v.innerHTML = h + '<div class="empty">Complete every lesson and pass every quiz in <b>' + esc(t.title) + '</b> to unlock this certificate.<br><br>' + p.done + '/' + p.total + ' courses done.</div>'; return; }
-    h += '<div class="cert"><div class="seal">🏅</div><p class="s">Certificate of completion</p><h2>' + esc(name) + '</h2><p class="s">has completed the</p><h3 style="margin:.2em 0">' + esc(t.title) + '</h3><p class="s">' + trackCourses(t.id).map(function (c) { return esc(c.title); }).join(" · ") + '</p><p class="s" style="margin-top:16px">Claude Academy (offline study app) · ' + new Date().toLocaleDateString() + '</p></div>' +
+    h += '<div class="cert"><div class="seal">🏅</div><p class="s">Certificate of completion</p><h2>' + esc(name) + '</h2><p class="s">has completed the</p><h3 style="margin:.2em 0">' + esc(t.title) + '</h3><p class="s">' + trackCourses(t.id).map(function (c) { return esc(c.title); }).join(" · ") + '</p><p class="s" style="margin-top:16px">Cairn — offline study companion · ' + new Date().toLocaleDateString() + '</p></div>' +
       '<p class="disclaimer">Personal study milestone — not an official Anthropic credential. Earn official certificates through Anthropic\'s learning platform.</p>';
     v.innerHTML = h;
   };
@@ -457,9 +521,10 @@
       '<div class="setting" style="display:block"><div class="t" style="margin-bottom:8px">Theme</div><div class="seg" id="th">' + ["dark", "light", "auto"].map(function (x) { return '<button data-v="' + x + '" class="' + (st.theme === x ? "on" : "") + '">' + x[0].toUpperCase() + x.slice(1) + '</button>'; }).join("") + '</div></div>' +
       '<div class="setting" style="display:block"><div class="t" style="margin-bottom:8px">Reading size</div><div class="seg" id="fs">' + [[14, "Small"], [16, "Medium"], [18, "Large"], [20, "XL"]].map(function (x) { return '<button data-v="' + x[0] + '" class="' + (st.fs === x[0] ? "on" : "") + '">' + x[1] + '</button>'; }).join("") + '</div></div>' +
       '<div class="setting" style="display:block"><div class="t" style="margin-bottom:8px">Daily XP goal</div><div class="seg" id="goal">' + [20, 40, 80, 120].map(function (x) { return '<button data-v="' + x + '" class="' + (st.goal === x ? "on" : "") + '">' + x + '</button>'; }).join("") + '</div></div></div>';
+    h += '<button class="card tap" data-go="onboard" style="margin-top:10px"><div class="row"><div class="ico">🎯</div><div class="grow"><div class="t">Change learning goal</div><div class="s">Re-pick the path recommended on Home</div></div></div></button>';
     h += '<div class="sec"><h3>Your data</h3></div><div class="card"><p class="s" style="margin-top:0">Progress lives only on this device. Back it up by copying the code below, and paste it back to restore (e.g. on a new phone).</p>' +
       '<div class="btnrow" style="margin-top:0"><button class="btn ghost small" id="exp">Copy backup</button><button class="btn ghost small" id="imp">Restore</button><button class="btn ghost small" id="rst" style="color:var(--bad)">Reset</button></div><textarea class="notes" id="io" style="display:none;margin-top:10px;min-height:90px" placeholder="Paste backup code here, then tap Restore again"></textarea></div>';
-    h += '<div class="sec"><h3>About</h3></div><div class="card"><div class="row"><div class="logo">✳</div><div class="grow"><div class="t">Claude Academy</div><div class="s">v' + esc(D.version || "dev") + ' · Content updated Dec 2026 · 100% offline</div></div></div><p class="s">An independent study companion covering Claude 101 through the Forward Deployed Engineer path. Not affiliated with or endorsed by Anthropic. Product details change fast — confirm specifics against the official docs at docs.claude.com before relying on them in production.</p></div>';
+    h += '<div class="sec"><h3>About</h3></div><div class="card"><div class="row"><div class="logo">' + LOGO + '</div><div class="grow"><div class="t">Cairn</div><div class="s">v' + esc(D.version || "dev") + ' · Content updated Dec 2026 · 100% offline</div></div></div><p class="s">An independent study companion covering Claude 101 through the Forward Deployed Engineer path and certification prep. Not affiliated with or endorsed by Anthropic; "Claude" is a trademark of Anthropic, PBC, used here only to describe the subject. Code: MIT · Content: CC BY 4.0. Product details change fast — confirm specifics against the official docs at docs.claude.com before relying on them in production.</p></div>';
     v.innerHTML = h;
     v.querySelector("#nm").onchange = function () { st.name = this.value.trim(); save(); toast("Saved"); };
     function seg(id, k, num) { v.querySelectorAll("#" + id + " button").forEach(function (b) { b.onclick = function () { st[k] = num ? +b.getAttribute("data-v") : b.getAttribute("data-v"); save(); applySettings(); routes.more(v); }; }); }

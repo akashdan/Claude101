@@ -1,4 +1,4 @@
-# Contributing to Claude Academy
+# Contributing to Cairn
 
 Thanks for helping people learn Claude! Most contributions are **content**, which is plain Markdown, so you don't need Android experience.
 

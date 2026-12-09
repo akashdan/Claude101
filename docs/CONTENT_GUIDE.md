@@ -17,7 +17,12 @@ resource: Display title | https://example.com/further-reading
 Markdown body. Fenced code blocks, tables, **bold**, `code` and lists all work.
 
 > TIP: Becomes a green tip callout.
+
 > NOTE: Becomes a blue note callout.
+
+> EXAMPLE: Becomes a "Real-world example" callout — a short, realistic workplace scenario.
+
+[[lab:agent-loop]]   ← on its own line, embeds a simulation lab card
 
 @lesson Second lesson title | 10
 ...
@@ -46,6 +51,11 @@ Markdown body. Fenced code blocks, tables, **bold**, `code` and lists all work.
 | `@takeaways` | Bullet list (`- `) of key points. |
 | `@quiz` | Questions: `?` question, `-` wrong option, `*` correct option, `=` explanation. |
 
+### Examples and labs
+
+- Give every course at least one `> EXAMPLE:` callout: a realistic, **fictional** organization applying the concept, with concrete numbers where helpful. Don't reuse case studies from official courses.
+- Embed a related lab with `[[lab:<id>]]` on its own line. Valid ids are those in `curriculum/web/labs.js`; the validator rejects unknown ids.
+
 ### Weighting for timed exams
 
 In certification and FDE paths, put the weight in the level label, e.g. `Domain 3 · 15%` or `Competency 2 · 20%`. Mock exams draw questions in proportion to these percentages.
@@ -67,6 +77,7 @@ In certification and FDE paths, put the weight in the level label, e.g. `Domain 
 - Scenario-based where possible: describe a situation and ask for the *best* action.
 - One unambiguously correct answer. Distractors should be plausible, not silly.
 - The explanation should teach the principle, not just restate the answer.
+- Keep options similar in length and plausibility. A test fails if the correct option is more than 2.2× longer than every distractor.
 - Aim for 10–18 questions per certification-domain course and at least 3 elsewhere.
 
 ## Preview and validate

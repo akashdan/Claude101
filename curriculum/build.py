@@ -1,4 +1,4 @@
-"""Build Claude Academy: parse content/*.md -> JSON, render markdown, inline into one offline HTML file."""
+"""Build Cairn: parse content/*.md -> JSON, render markdown, inline into one offline HTML file."""
 import json, re, sys, pathlib, html
 import markdown
 from pygments.formatters import HtmlFormatter
@@ -16,7 +16,7 @@ TRACKS = [
     {"id": "advanced", "title": "Advanced Engineering", "short": "Advanced", "level": "Advanced", "icon": "🧪",
      "glow": "rgba(167,139,250,.24)", "subtitle": "Agents, managed agents, skills, MCP in production, context & RAG, evals, AI-native SDLC, cloud and safety."},
     {"id": "fde", "title": "Forward Deployed Engineer", "short": "FDE", "level": "Expert", "icon": "🚀",
-     "glow": "rgba(242,179,109,.26)", "examSize": 50, "minutes": 90, "examName": "FDE final assessment",
+     "glow": "rgba(46,196,182,.24)", "examSize": 50, "minutes": 90, "examName": "FDE final assessment",
      "subtitle": "Weighted competency path: discovery, architecture, production hardening, rollout, stakeholders and capstones — with a timed 50-question final assessment."},
     {"id": "dev-cert", "title": "Claude Certified Developer Prep", "short": "Developer cert", "level": "Certification", "icon": "🧑‍💻",
      "glow": "rgba(95,199,154,.24)", "examSize": 60, "minutes": 120, "examName": "CCDV-F mock exam",
@@ -112,18 +112,40 @@ GLOSSARY = [
     ["intent.md", "Short version-controlled file stating what is wanted, why and under which constraints — the start of an AI-native SDLC."],
     ["North star", "A written team goal, set by humans, that lets agents contribute proactively."],
     ["Permission modes", "Claude Code oversight levels: manual, accept edits, auto and plan mode, cycled with Shift+Tab."],
+    ["Strict tool use", "Setting strict: true on a tool so the API constrains Claude's tool input to the tool's JSON schema."],
+    ["Programmatic tool calling", "Claude writes a script in the code-execution sandbox that calls your tools, so only the script's output reaches the model."],
+    ["Rewind", "Claude Code feature (Esc twice) to restore code and/or conversation to an earlier checkpoint."],
+    ["Git worktree", "A separate checkout of the same repository, letting parallel Claude sessions work without overwriting each other."],
+    ["Circuit breaker", "A pattern that stops calling a failing dependency for a while, then probes it before resuming full traffic."],
+    ["Jitter", "Randomness added to retry delays so many clients don't retry at the same moment."],
     ["4D framework", "AI Fluency competencies: Delegation, Description, Discernment, Diligence."],
 ]
 
 
+LAB_RE = re.compile(r"^\[\[lab:([a-z0-9-]+)\]\]$", re.M)
+
+
+def lab_ids():
+    """Lab ids declared in web/labs.js (used to validate [[lab:id]] embeds)."""
+    return set(re.findall(r'id: "([a-z0-9-]+)", title:', (WEB / "labs.js").read_text(encoding="utf-8")))
+
+
 def render_md(src: str) -> str:
+    src = LAB_RE.sub(lambda m: f'<div class="labcard" data-lab="{m.group(1)}"></div>', src)
     out = markdown.markdown(src, extensions=["fenced_code", "codehilite", "tables", "sane_lists"],
                             extension_configs={"codehilite": {"css_class": "hl", "guess_lang": False}})
     def callout(m):
         kind, body = m.group(1), m.group(2)
-        icon = {"TIP": "💡", "NOTE": "ℹ️"}[kind]
+        icon = {"TIP": "💡", "NOTE": "ℹ️", "EXAMPLE": "🏢"}[kind]
         return f'<div class="callout {kind.lower()}"><span class="ci">{icon}</span><p>{body}</p></div>'
-    out = re.sub(r"<blockquote>\s*<p>(TIP|NOTE):\s*(.*?)</p>\s*</blockquote>", callout, out, flags=re.S)
+    def quote(m):
+        inner = m.group(1)
+        paras = re.findall(r"<p>(.*?)</p>", inner, flags=re.S)
+        if paras and all(re.match(r"(TIP|NOTE|EXAMPLE):", x) for x in paras):
+            # Consecutive "> KIND:" blocks are merged by Markdown — split them back into separate callouts.
+            return "".join(callout(re.match(r"(TIP|NOTE|EXAMPLE):\s*(.*)", x, flags=re.S)) for x in paras)
+        return m.group(0)
+    out = re.sub(r"<blockquote>(.*?)</blockquote>", quote, out, flags=re.S)
     return out
 
 
@@ -209,6 +231,7 @@ def validate(courses):
     """Return a list of human-readable problems; empty means the curriculum is valid."""
     errs = []
     track_ids = {t["id"] for t in TRACKS}
+    known_labs = lab_ids()
     seen = set()
     for c in courses:
         where = f"{c.get('source', '?')} › {c['id']}"
@@ -223,6 +246,8 @@ def validate(courses):
         ids = [l["id"] for l in c["lessons"]]
         if len(ids) != len(set(ids)): errs.append(f"{where}: duplicate lesson ids {ids}")
         for l in c["lessons"]:
+            for lab in re.findall(r'data-lab="([a-z0-9-]+)"', l["html"]):
+                if lab not in known_labs: errs.append(f"{where} › {l['title']}: unknown lab '{lab}'")
             if len(l["text"]) < 200: errs.append(f"{where} › {l['title']}: lesson body is too short")
         for url in [c["link"]] + [r[1] for r in c["resources"]]:
             if url and not url.startswith("https://"): errs.append(f"{where}: link must be https: {url}")
@@ -259,7 +284,7 @@ def write_catalog(courses, path):
 
 def main(argv=None):
     import argparse
-    ap = argparse.ArgumentParser(description="Build the Claude Academy offline bundle.")
+    ap = argparse.ArgumentParser(description="Build the Cairn offline bundle.")
     ap.add_argument("--check", action="store_true", help="validate content only; don't write the bundle")
     ap.add_argument("--catalog", metavar="PATH", help="also write a Markdown curriculum catalog to PATH")
     args = ap.parse_args(argv)
@@ -284,7 +309,7 @@ def main(argv=None):
     js_data = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     pyg = HtmlFormatter(style="monokai").get_style_defs(".hl")
     css = (WEB / "styles.css").read_text(encoding="utf-8") + "\n" + pyg + "\n.hl{background:#0a0a0c!important}"
-    app = (WEB / "app.js").read_text(encoding="utf-8")
+    app = (WEB / "labs.js").read_text(encoding="utf-8") + "\n" + (WEB / "app.js").read_text(encoding="utf-8")
     tpl = (WEB / "index.src.html").read_text(encoding="utf-8")
     out = tpl.replace("/*CSS*/", css).replace("/*DATA*/", "window.ACADEMY_DATA=" + js_data + ";").replace("/*APP*/", app)
     DIST.mkdir(exist_ok=True)

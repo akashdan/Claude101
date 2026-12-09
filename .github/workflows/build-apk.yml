@@ -56,7 +56,7 @@ jobs:
         run: gradle assembleDebug assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: ClaudeAcademy-APK
+          name: Cairn-APK
           path: |
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/apk/release/*.apk
@@ -65,12 +65,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/release/app-release.apk ClaudeAcademy.apk
-          sha256sum ClaudeAcademy.apk > ClaudeAcademy.apk.sha256
-          gh release create "v$APP_VERSION_NAME" ClaudeAcademy.apk ClaudeAcademy.apk.sha256 \
-            --title "Claude Academy v$APP_VERSION_NAME" \
-            --notes "Offline Claude learning app built from ${GITHUB_SHA::7}.
+          cp app/build/outputs/apk/release/app-release.apk Cairn.apk
+          sha256sum Cairn.apk > Cairn.apk.sha256
+          gh release create "v$APP_VERSION_NAME" Cairn.apk Cairn.apk.sha256 \
+            --title "Cairn v$APP_VERSION_NAME" \
+            --notes "Cairn — offline Claude learning app, built from ${GITHUB_SHA::7}.
 
-          **Install:** open this page on your Android phone, tap **ClaudeAcademy.apk**, then allow installs from your browser when asked. Requires Android 8.0+.
+          **Install:** open this page on your Android phone, tap **Cairn.apk**, then allow installs from your browser when asked. Requires Android 8.0+.
 
           See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md) for what's new."

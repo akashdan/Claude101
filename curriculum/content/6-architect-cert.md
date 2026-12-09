@@ -69,21 +69,21 @@ Items describe a system, constraints and a problem. The best answer typically:
 @quiz
 ? Which CCAR-F domain has the highest weight?
 * Agentic Architecture & Orchestration
-- Context Management & Reliability
-- Tool Design & MCP Integration
-- Prompt Engineering & Structured Output
+- Context Management & Reliability || Context Management is important but weighted lower.
+- Tool Design & MCP Integration || Tool Design is weighted lower.
+- Prompt Engineering & Structured Output || Prompt Engineering is weighted lower.
 = It carries 27% of the Foundations exam.
 ? Which CCAR-P domain is weighted highest?
-- Developer Productivity
+- Developer Productivity || Developer Productivity is weighted lower.
 * Integration
-- Governance
-- Stakeholder Communication
+- Governance || Governance is weighted lower.
+- Stakeholder Communication || Stakeholder Communication is weighted lower.
 = Integration is 19%.
 ? An exam option relies only on a system-prompt instruction to prevent deleting production data; another adds a permission check in code. Which is usually best?
-- The prompt-only option, since it's simpler
+- The prompt-only option, since it's simpler || Prompt-only controls can fail under injection or error.
 * The option with the code-level permission check
-- Neither — deletion can't be controlled
-- Whichever option is described more briefly
+- Neither — deletion can't be controlled || Deletion can be controlled with code-level checks.
+- Whichever option is described more briefly || Brevity isn't a criterion for correctness.
 = Hard safety rules need deterministic enforcement.
 
 @course ccar-agentic | arch-cert | F-D1 27% · P-Design | 🕸️
@@ -171,93 +171,93 @@ Limit what agents can change:
 @quiz
 ? A research system's coordinator context overflows from subagent outputs. Best fix?
 * Require subagents to return concise structured summaries instead of raw transcripts
-- Give the coordinator a much larger max_tokens value
-- Remove the subagents and do everything in one context
-- Raise the temperature so outputs are more varied
+- Give the coordinator a much larger max_tokens value || Output limits don't control input context.
+- Remove the subagents and do everything in one context || One context just moves the overflow.
+- Raise the temperature so outputs are more varied || Randomness doesn't reduce volume.
 = Results, not transcripts, should flow up.
 ? Which set fully bounds an agent loop?
-- Temperature, top_p and top_k set to conservative values
+- Temperature, top_p and top_k set to conservative values || Sampling settings don't bound loops.
 * Max iterations, wall-clock timeout, token/cost budget and explicit termination conditions
-- A longer, stricter system prompt with explicit rules
-- Streaming responses and caching the system prompt
+- A longer, stricter system prompt with explicit rules || Prompts don't enforce limits.
+- Streaming responses and caching the system prompt || Streaming and caching affect speed and cost, not termination.
 = Multiple bounds prevent runaway behavior.
 ? A support agent faces a refund above its authority threshold. It should…
-- Approve it anyway to keep the customer satisfied
+- Approve it anyway to keep the customer satisfied || Exceeding authority defeats the threshold.
 * Escalate to a human with a packaged summary and proposed action
-- Ignore that part of the request and continue
-- Retry the refund until the system accepts it
+- Ignore that part of the request and continue || Ignoring part of the request leaves the customer stuck.
+- Retry the refund until the system accepts it || Retrying to bypass controls is a serious violation.
 = Policy thresholds trigger escalation.
 ? The agent calls the same failing tool with identical arguments 5 times. What design element was missing?
 * Progress/repetition detection with a strategy change or escalation
-- A bigger model that avoids repeating itself
-- More tools so it has other options to try
-- Prompt caching to make the retries cheaper
+- A bigger model that avoids repeating itself || Bigger models can loop too without detection.
+- More tools so it has other options to try || More tools don't stop identical repeats.
+- Prompt caching to make the retries cheaper || Cheaper retries are still useless retries.
 = Detect non-progress and react.
 ? Which write design best limits blast radius for an agent updating CRM records?
-- Admin credentials so it can fix any record it finds
+- Admin credentials so it can fix any record it finds || Admin access maximises blast radius.
 * Scoped write tool for specific fields, changes staged for approval, full audit log
-- Direct SQL access for speed and full flexibility
-- Shared credentials reused by all agents for simplicity
+- Direct SQL access for speed and full flexibility || Direct SQL bypasses business rules and limits.
+- Shared credentials reused by all agents for simplicity || Shared credentials remove attribution.
 = Narrow write surfaces with approvals.
 ? Subtasks in a migration should each include…
 * Success criteria, a verification method and a rollback path
-- Only a short description of the change
-- A random identifier for tracking
-- An assigned model tier and temperature
+- Only a short description of the change || A description doesn't say how to check or undo.
+- A random identifier for tracking || IDs help tracking but don't define success.
+- An assigned model tier and temperature || Model settings don't define success or rollback.
 = Verifiable, reversible steps.
 ? Four subagents analyze four independent regions' sales. Best execution?
-- Sequentially, each reading the previous output
+- Sequentially, each reading the previous output || Independent tasks don't need to wait for each other.
 * In parallel, then aggregate results deterministically
-- One agent handles all in one context
-- Skip aggregation
+- One agent handles all in one context || One context loses the benefit of isolation.
+- Skip aggregation || The goal needs the combined result.
 = Independent work parallelizes.
 ? A good escalation handoff includes…
-- Only the message "need help with this case"
+- Only the message "need help with this case" || Too little information forces the human to start over.
 * Summary, attempts so far, evidence, proposed action and the decision needed
-- The full raw transcript and nothing else
-- Nothing — humans will investigate from scratch
+- The full raw transcript and nothing else || A raw transcript buries the key facts.
+- Nothing — humans will investigate from scratch || Starting from scratch wastes the agent's work.
 = Packaged context speeds human decisions.
 ? Which is a sign of over-decomposition?
 * Coordination overhead and handoffs exceed the benefit of splitting
-- Each subtask has explicit success criteria
-- Subagents return results in a fixed schema
-- Independent subtasks run in parallel
+- Each subtask has explicit success criteria || Clear criteria are good practice.
+- Subagents return results in a fixed schema || Fixed schemas are good practice.
+- Independent subtasks run in parallel || Parallelising independent work is good practice.
 = Splitting has costs.
 ? When stop_reason is max_tokens inside an agent loop, the loop should…
-- Resend the identical request until it completes
+- Resend the identical request until it completes || Identical requests give identical truncation.
 * Handle it explicitly (raise limits, continue appropriately, or stop) rather than loop blindly
-- Treat the truncated output as a successful answer
-- Ignore it and wait for the next tool_use block
+- Treat the truncated output as a successful answer || Truncated output is incomplete.
+- Ignore it and wait for the next tool_use block || Ignoring it can loop or lose data.
 = Blind resends waste money.
 ? A coding agent should make production database changes only via…
-- Direct writes through the database client
+- Direct writes through the database client || Direct writes skip review and rollback.
 * Reviewed migrations/PRs approved by a human
-- Messages to the team chat describing the change
-- Instructions written into CLAUDE.md
+- Messages to the team chat describing the change || Chat messages aren't a controlled change process.
+- Instructions written into CLAUDE.md || CLAUDE.md is guidance, not a change process.
 = Stage writes as proposals.
 ? Which subagent brief is best?
-- "Look into the test failures and see what's going on."
+- "Look into the test failures and see what's going on." || Vague scope leads to wandering.
 * "Find why test X fails in module Y; no edits; return cause and fix."
-- "Fix everything that seems broken in module Y."
-- "Do some research on module Y and report back."
+- "Fix everything that seems broken in module Y." || "Fix everything" invites risky, unbounded edits.
+- "Do some research on module Y and report back." || No defined output makes results hard to use.
 = Self-contained, bounded, with output schema.
 ? Conflicting findings from two subagents should be resolved by…
 * The coordinator using explicit criteria, or escalating if unresolved
-- Picking one of the two findings at random
-- Discarding both findings and starting over
-- Having the subagents debate until one gives in
+- Picking one of the two findings at random || Random choice ignores evidence.
+- Discarding both findings and starting over || Discarding wastes valid work.
+- Having the subagents debate until one gives in || Debate without criteria may never converge.
 = Aggregation needs a policy.
 ? Why give each subagent separate minimal credentials?
-- Separate credentials generate tokens faster
+- Separate credentials generate tokens faster || Credentials don't affect speed.
 * Least privilege and attributable actions per agent
-- Each credential gets cheaper API pricing
-- Streaming requires one credential per agent
+- Each credential gets cheaper API pricing || Pricing doesn't depend on credentials.
+- Streaming requires one credential per agent || Streaming has no such requirement.
 = Limits damage and improves auditability.
 ? An agent is unsure whether a user's request is allowed under policy. Best behavior?
-- Guess the most likely answer and proceed
+- Guess the most likely answer and proceed || Guessing risks policy violations.
 * Ask a clarifying question or escalate per defined ambiguity rules
-- Refuse this and all future requests from the user
-- End the conversation without explanation
+- Refuse this and all future requests from the user || Over-refusing harms the user.
+- End the conversation without explanation || Unexplained exits are poor service.
 = Ambiguity is an escalation trigger.
 
 @course ccar-tools-mcp | arch-cert | F-D2 18% · P-Integration | 🔌
@@ -344,75 +344,75 @@ Log tool calls, latency, errors and arguments (redacted); trace across agent tur
 @quiz
 ? During MCP initialize, client and server…
 * Agree on protocol version and negotiate capabilities
-- Exchange Anthropic API keys for model access
-- Download the model weights to the client
-- Compile the server's tools into bytecode
+- Exchange Anthropic API keys for model access || MCP doesn't exchange API keys.
+- Download the model weights to the client || Models stay with the host; MCP doesn't move weights.
+- Compile the server's tools into bytecode || Tools are described, not compiled.
 = The handshake establishes supported features.
 ? A remote MCP server should authorize users with…
-- A single shared token
+- A single shared token || A shared token removes per-user access control.
 * OAuth with per-user, minimal scopes
-- No auth inside a VPN
-- Basic auth in tool descriptions
+- No auth inside a VPN || Network location isn't user authorization.
+- Basic auth in tool descriptions || Credentials in descriptions are exposed.
 = Per-user least privilege.
 ? A tool returns HTTP 503 from a backend. Correct handling?
 * Treat as transient: retry with backoff, then return an actionable error if still failing
-- Never retry; report a permanent failure immediately
-- Retry instantly and indefinitely until it succeeds
-- Report success to Claude and fix the data later
+- Never retry; report a permanent failure immediately || 503 is often temporary and a retry may succeed.
+- Retry instantly and indefinitely until it succeeds || Unbounded instant retries overload the backend.
+- Report success to Claude and fix the data later || False success misleads Claude and corrupts data.
 = Transient errors warrant bounded retries.
 ? A tool fails because the user lacks permission. Correct handling?
-- Retry with exponential backoff until it succeeds
+- Retry with exponential backoff until it succeeds || Permission errors don't fix themselves with retries.
 * Don't retry; return a clear permission error so the agent can explain or escalate
-- Repeat the call using admin service credentials
-- Hide the error and return an empty result
+- Repeat the call using admin service credentials || Escalating to admin credentials bypasses the access control.
+- Hide the error and return an empty result || An empty result misleads the agent into thinking there's no data.
 = Permanent errors shouldn't be retried.
 ? Agents always call search → get_details → summarize in sequence. Optimization?
 * Provide a higher-level tool that performs the common chain
-- Add three more tools so each step is finer-grained
-- Remove the search tool to shorten the chain
-- Increase max_turns so the chain always completes
+- Add three more tools so each step is finer-grained || Finer tools add turns and tokens to a chain that's already predictable.
+- Remove the search tool to shorten the chain || The chain needs search to work.
+- Increase max_turns so the chain always completes || More turns doesn't make the chain cheaper.
 = Fewer round trips and fewer errors.
 ? Default permission posture for a new integration should be…
-- Full write access to avoid blocking users
+- Full write access to avoid blocking users || Full write access maximises risk from mistakes or injection.
 * Read-only, with scoped writes only where required
-- No logging, to protect user privacy
-- Shared admin credentials for simplicity
+- No logging, to protect user privacy || Logs are needed for auditing; privacy is handled by minimising and redacting.
+- Shared admin credentials for simplicity || Shared admin credentials remove least privilege and attribution.
 = Least privilege by default.
 ? Your knowledge base is 30 pages and rarely changes. Architecture?
-- Full hybrid RAG with reranking
+- Full hybrid RAG with reranking || Full RAG adds complexity with no benefit when everything fits.
 * Include it in context with prompt caching
-- Fine-tune a model
-- Computer use
+- Fine-tune a model || Fine-tuning is costly and poor at storing facts.
+- Computer use || Computer use is a slow way to read 30 pages.
 = Simplest effective approach.
 ? Product codes like "SKU-88412" aren't found by embedding search. Add…
 * BM25/lexical search (hybrid retrieval)
-- A higher temperature for retrieval
-- Larger chunks with no other changes
-- More system-prompt text about SKUs
+- A higher temperature for retrieval || Temperature doesn't affect retrieval.
+- Larger chunks with no other changes || Larger chunks don't fix exact-match blind spots.
+- More system-prompt text about SKUs || The prompt doesn't change what the retriever finds.
 = Lexical matching catches exact identifiers.
 ? Users see confidential HR content in RAG answers. Root fix?
-- Tell Claude in the prompt not to reveal HR data
+- Tell Claude in the prompt not to reveal HR data || The model can still leak data it was given.
 * Filter retrieval by the end user's access rights at query time
-- Remove citations so the sources aren't shown
-- Switch to a smaller model with less recall
+- Remove citations so the sources aren't shown || Hiding citations doesn't stop the leak.
+- Switch to a smaller model with less recall || Recall isn't the issue; access control is.
 = Enforce access in retrieval.
 ? Which transport suits a shared company-wide integration used by many clients?
-- stdio launched on each user's laptop
+- stdio launched on each user's laptop || stdio runs one local copy per user, which doesn't suit a shared service.
 * Streamable HTTP (remote) with auth
-- A shared network drive with JSON files
-- Email-based request and reply queue
+- A shared network drive with JSON files || A file share isn't an MCP transport and lacks access control.
+- Email-based request and reply queue || Email queues aren't an MCP transport.
 = Remote servers serve many clients.
 ? A team's existing CLI is well-tested and used only by developers in Claude Code. Simplest integration?
 * Allow Claude Code to run the CLI via Bash with appropriate permissions
-- Rewrite it as a remote MCP server before using it
-- Build a custom agent with the Agent SDK around it
-- Use computer use to type commands into a terminal
+- Rewrite it as a remote MCP server before using it || Rewriting a working CLI adds effort with no benefit for this use.
+- Build a custom agent with the Agent SDK around it || A custom agent is unnecessary when Claude Code is already used.
+- Use computer use to type commands into a terminal || Computer use is slow and fragile compared with running the CLI.
 = Reuse what exists when it fits.
 ? Retrieval recall@5 is 0.6 while answer accuracy is 0.55. Where to focus?
-- Prompt tone and answer formatting
+- Prompt tone and answer formatting || Tone doesn't fix missing evidence.
 * Retrieval quality: chunking, hybrid search, reranking
-- Model temperature and sampling settings
-- Streaming and time to first token
+- Model temperature and sampling settings || Sampling settings don't improve retrieval.
+- Streaming and time to first token || Streaming affects speed, not accuracy.
 = Answers can't beat retrieval.
 
 @course ccar-claude-code | arch-cert | F-D3 20% · P-Enablement 7% | 💻
@@ -485,75 +485,75 @@ Shell commands on events (PreToolUse, PostToolUse, UserPromptSubmit, Stop, Subag
 @quiz
 ? Module-specific conventions for /payments should go in…
 * A CLAUDE.md inside the payments directory
-- The user-level ~/.claude/CLAUDE.md
-- The project's .mcp.json file
-- A PostToolUse hook script
+- The user-level ~/.claude/CLAUDE.md || User-level files apply to you across every project.
+- The project's .mcp.json file || .mcp.json configures servers, not conventions.
+- A PostToolUse hook script || Hooks run commands; they don't hold conventions.
 = Subdirectory files apply when working there.
 ? Personal preferences (e.g. preferred explanation style) belong in…
-- The project CLAUDE.md
+- The project CLAUDE.md || The project file is shared with the whole team.
 * ~/.claude/CLAUDE.md
-- settings.json deny rules
-- A subagent
+- settings.json deny rules || Deny rules restrict tools; they aren't style preferences.
+- A subagent || Subagents are for delegated tasks, not your preferences.
 = User-level memory is personal.
 ? Which situation least needs plan mode?
-- A cross-module refactor
-- Reviewing unfamiliar legacy code
+- A cross-module refactor || Cross-module refactors benefit greatly from planning.
+- Reviewing unfamiliar legacy code || Unfamiliar code is where read-only exploration helps most.
 * Fixing a typo in a README
-- Designing a database migration
+- Designing a database migration || Migrations are risky and benefit from a plan.
 = Trivial edits don't benefit from planning.
 ? Ensure code is always formatted after Claude edits it. Mechanism?
 * PostToolUse hook running the formatter
-- A CLAUDE.md line asking for formatting
-- Plan mode for every editing session
-- A slash command you run at the end
+- A CLAUDE.md line asking for formatting || CLAUDE.md is guidance Claude may skip.
+- Plan mode for every editing session || Plan mode prevents edits; it doesn't format.
+- A slash command you run at the end || Manual commands rely on someone remembering.
 = Deterministic automation.
 ? Running Claude Code in GitHub Actions to review PRs, permissions should be…
-- Full admin so the review never gets blocked
+- Full admin so the review never gets blocked || Full admin creates an attack surface for malicious PRs.
 * Minimal for the job, with secrets from the CI store
-- The same as a developer's laptop settings
-- Unrestricted bash so any check can run
+- The same as a developer's laptop settings || Laptop settings are usually broader than CI needs.
+- Unrestricted bash so any check can run || Unrestricted bash in CI is dangerous with untrusted input.
 = Least privilege in pipelines.
 ? An organization must guarantee certain commands are always denied on every developer machine. Use…
 * Managed settings
-- Project CLAUDE.md
-- A Slack message
-- User settings
+- Project CLAUDE.md || Project CLAUDE.md is editable and only guidance.
+- A Slack message || A message isn't enforcement.
+- User settings || User settings can be changed by the user.
 = Managed settings can't be overridden.
 ? Large migration across 400 files. Efficient pattern?
 * Fan out claude -p per file/module, aggregate results, review via PRs
-- One interactive session working through all 400
-- Manual edits only, to avoid AI mistakes
-- Computer use clicking through an IDE
+- One interactive session working through all 400 || One long session overflows context and is slow.
+- Manual edits only, to avoid AI mistakes || Manual work forgoes the speed-up with no review benefit.
+- Computer use clicking through an IDE || Driving an IDE through clicks is slow and brittle.
 = Parallel headless runs scale.
 ? How do you distribute your org's standard commands, agents and hooks to many teams?
-- Copy-paste into each repo by hand
+- Copy-paste into each repo by hand || Hand-copying drifts and is hard to update.
 * Package them as a plugin in an internal marketplace
-- Email zip files
-- Put them in a README
+- Email zip files || Zip files aren't versioned or discoverable.
+- Put them in a README || A README can't install anything.
 = Plugins bundle and distribute configuration.
 ? A release command must wait for a named approver. Implement with…
 * A hook that blocks until approval (approval gate)
-- An instruction in CLAUDE.md
-- A lower temperature on releases
-- Plan mode for the release session
+- An instruction in CLAUDE.md || CLAUDE.md can't block an action.
+- A lower temperature on releases || Temperature doesn't require approval.
+- Plan mode for the release session || Plan mode doesn't wait for a named person.
 = Hooks can gate actions deterministically.
 ? What should be committed for team-wide shared MCP servers?
-- ~/.claude.json
+- ~/.claude.json || ~/.claude.json is user-level, not shared through the repo.
 * .mcp.json in the repo
-- A .env file
-- Nothing
+- A .env file || .env files hold secrets and must not be committed.
+- Nothing || Without a committed config each developer sets it up differently.
 = Project-scoped config is version-controlled.
 ? CLAUDE.md is 3,000 lines and Claude ignores parts. Best remedy?
 * Trim to essentials, remove contradictions, move procedures into skills and use imports
-- Duplicate the most important lines so they stand out
-- Add capital letters and warnings to key rules
-- Delete it entirely and rely on Claude's defaults
+- Duplicate the most important lines so they stand out || Duplication adds length and confusion.
+- Add capital letters and warnings to key rules || Emphasis doesn't fix bloat and contradictions.
+- Delete it entirely and rely on Claude's defaults || You'd lose valuable project context.
 = Concise, non-conflicting memory works best.
 ? In headless CI output that another job parses, use…
-- Plain text
+- Plain text || Plain text is fragile to parse.
 * JSON output format
-- Markdown tables
-- Screenshots
+- Markdown tables || Markdown tables are meant for people, not parsers.
+- Screenshots || Screenshots can't be parsed by a job.
 = Structured output is machine-readable.
 
 @course ccar-prompt | arch-cert | F-D4 20% · P-Models 13% | ✍️
@@ -619,75 +619,75 @@ Prompts set expectations; code enforces them. Pair prompt guardrails with valida
 @quiz
 ? Which approach guarantees schema-valid JSON on supported models?
 * Structured outputs with a JSON schema
-- Prompted JSON with examples
-- High temperature sampling
-- Stop sequences after JSON
+- Prompted JSON with examples || Prompting improves odds but can't guarantee validity.
+- High temperature sampling || Higher temperature makes outputs less reliable.
+- Stop sequences after JSON || Stop sequences cut output but don't validate it.
 = Constrained decoding guarantees validity.
 ? Retry strategy after repeated validation failures?
-- Retry indefinitely until the output validates
+- Retry indefinitely until the output validates || Infinite retries waste money and may never finish.
 * Capped retries with corrective feedback, then fallback/human queue
-- Return the invalid output and log a warning
-- Silently drop the record and move on
+- Return the invalid output and log a warning || Invalid output breaks downstream systems.
+- Silently drop the record and move on || Dropping records silently loses data.
 = Bound retries and route failures.
 ? A classifier's labels are inconsistent in format. Most effective technique?
 * Few-shot examples covering each label (and edge cases)
-- Chain-of-thought reasoning only
-- A bigger max_tokens setting
-- Removing the system prompt
+- Chain-of-thought reasoning only || Reasoning alone doesn't fix label format; examples do.
+- A bigger max_tokens setting || Output length isn't the issue.
+- Removing the system prompt || Removing guidance worsens consistency.
 = Examples steer format consistency.
 ? Complex multi-step financial reasoning gives wrong answers. Technique?
-- Add more few-shot examples of final labels only
+- Add more few-shot examples of final labels only || Label-only examples don't show the reasoning steps.
 * Enable thinking or ask for step-by-step reasoning before the answer
-- Lower max_tokens so answers stay concise
-- Remove the supporting context to reduce noise
+- Lower max_tokens so answers stay concise || Shorter answers leave less room to reason.
+- Remove the supporting context to reduce noise || Removing context removes needed data.
 = Reasoning tasks benefit from CoT/thinking.
 ? A system prompt should specify what to do when data is missing because…
 * Otherwise the model may guess or fabricate
-- It reduces the total tokens per request
-- It's required for prompt caching to work
-- The API rejects prompts without it
+- It reduces the total tokens per request || The rule is about correctness, not token count.
+- It's required for prompt caching to work || Caching doesn't need it.
+- The API rejects prompts without it || The API doesn't require it.
 = Explicit error-handling reduces hallucination.
 ? Why modularize system prompts into shared policy blocks?
 * Reuse across tasks, easier maintenance and stable cacheable prefixes
-- MCP requires prompts to be modular
-- Modular prompts make outputs longer
-- It removes the need to version prompts
+- MCP requires prompts to be modular || MCP doesn't govern prompt structure.
+- Modular prompts make outputs longer || Modularity doesn't lengthen outputs.
+- It removes the need to version prompts || Modular prompts still need versioning.
 = Modularity aids reuse and caching.
 ? Model choice for screening 1M messages for policy violations before routing?
 * A fast, cheap tier such as Haiku
-- Always the largest model
-- No model; regex only
-- Computer use
+- Always the largest model || The largest model is costly at this volume for a screening step.
+- No model; regex only || Regex misses nuance in policy violations.
+- Computer use || Computer use is irrelevant to text screening.
 = Use small models for high-volume screening.
 ? The cost of chain-of-thought is mainly in…
-- Input tokens
+- Input tokens || Reasoning is generated, so cost lands mostly on output.
 * Output tokens and latency
-- Storage
-- Rate limits only
+- Storage || Storage isn't the main cost.
+- Rate limits only || Rate limits are a side effect, not the main cost.
 = Reasoning is generated text.
 ? Valid JSON but totals don't sum. Pattern step missed?
 * Semantic validation
-- Tokenization
-- Caching
-- Streaming
+- Tokenization || Tokenisation isn't a validation step.
+- Caching || Caching doesn't check values.
+- Streaming || Streaming doesn't check values.
 = Validate meaning as well as shape.
 ? Prompt guardrails alone are insufficient because…
 * Models can be manipulated or err; code-level enforcement is needed for hard rules
-- Models ignore system prompts entirely
-- Guardrail text costs more than code checks
-- The API removes system prompts on long chats
+- Models ignore system prompts entirely || Models do follow system prompts, just not perfectly.
+- Guardrail text costs more than code checks || Cost isn't the argument for code checks.
+- The API removes system prompts on long chats || System prompts aren't removed.
 = Defense in depth.
 ? What makes Claude's tool input match your JSON schema exactly?
-- tool_choice set to "auto" in the request
+- tool_choice set to "auto" in the request || auto lets Claude choose whether to call; it doesn't enforce the schema.
 * strict: true on the tool, with additionalProperties: false in the schema
-- temperature set to 0 for the tool call
-- A metadata field describing the schema
+- temperature set to 0 for the tool call || Temperature doesn't enforce schemas.
+- A metadata field describing the schema || Metadata doesn't constrain generation.
 = Strict tool use constrains sampling to the schema's grammar.
 ? How should prompt changes be released?
-- Edited directly in production when needed
+- Edited directly in production when needed || Unreviewed production edits risk regressions.
 * Versioned, reviewed and evaluated before rollout
-- Approved only by the most senior executive
-- Never changed once the system has launched
+- Approved only by the most senior executive || Seniority isn't a substitute for evaluation.
+- Never changed once the system has launched || Prompts need to evolve with models and usage.
 = Treat prompts like code.
 
 @course ccar-reliability | arch-cert | F-D5 15% | 🧯
@@ -746,63 +746,63 @@ Define degradation modes in advance and test them (chaos/fault injection), inclu
 @quiz
 ? Many workers retry 429s at the same intervals, causing synchronized spikes. Fix?
 * Add jitter to exponential backoff
-- Retry immediately instead of waiting
-- Remove retries and fail fast always
-- Raise max_tokens on each retry
+- Retry immediately instead of waiting || Immediate retries make spikes worse.
+- Remove retries and fail fast always || Failing fast on transient errors loses recoverable requests.
+- Raise max_tokens on each retry || Output length is unrelated to synchronized retries.
 = Jitter desynchronizes retries.
 ? A downstream service is down; agents keep calling it and timing out. Pattern?
 * Circuit breaker
-- Few-shot examples
-- Prompt caching
-- Plan mode
+- Few-shot examples || Examples don't stop calls to a dead service.
+- Prompt caching || Caching reduces prompt cost, not failing calls.
+- Plan mode || Plan mode is a Claude Code feature, not a resilience pattern.
 = Fail fast while the service recovers.
 ? In a long session, what should be dropped first?
-- The current task constraints
-- Key decisions made so far
+- The current task constraints || Current constraints are needed to finish correctly.
+- Key decisions made so far || Key decisions prevent rework and contradictions.
 * Stale tool outputs and superseded drafts
-- The system prompt itself
+- The system prompt itself || The system prompt defines behaviour.
 = Keep state and decisions; drop stale data.
 ? Primary model region is overloaded during peak. Graceful option?
 * Fail over to a fallback model/region and inform users if quality differs
-- Return an error page until the region recovers
-- Increase temperature so responses are faster
-- Disable logging to reduce load on the system
+- Return an error page until the region recovers || An error page is a worse experience than a working fallback.
+- Increase temperature so responses are faster || Temperature doesn't change speed.
+- Disable logging to reduce load on the system || Logging isn't the bottleneck.
 = Planned fallbacks maintain service.
 ? A report agent can only reach 3 of 5 data sources. Best output?
 * A clearly labeled partial result with what's missing
-- Report as if all five sources were checked
-- Return no output until every source works
-- Estimate the missing data and don't mention it
+- Report as if all five sources were checked || Claiming complete coverage is misleading.
+- Return no output until every source works || Nothing is worse than a labelled partial result.
+- Estimate the missing data and don't mention it || Hidden estimates are fabrication.
 = Honest partial results.
 ? Which prompt structure maximizes caching?
 * Tools and system prompt first, long stable documents next, variable query last
-- Variable query first, then tools and system prompt
-- Sections interleaved differently on each request
-- Documents placed after the query, tools at the end
+- Variable query first, then tools and system prompt || Variable content first breaks the prefix.
+- Sections interleaved differently on each request || Changing order defeats caching.
+- Documents placed after the query, tools at the end || Moving tools last breaks the prefix order.
 = Stable prefix first.
 ? A weekly bulk re-classification job hits rate limits. Better approach?
 * Message Batches API
-- More parallel synchronous calls
-- Larger model
-- Streaming
+- More parallel synchronous calls || More parallel calls hit limits harder.
+- Larger model || Model size doesn't solve rate limits.
+- Streaming || Streaming doesn't change rate limits.
 = Batches handle bulk async work.
 ? Why test degradation modes in advance?
 * To verify fallbacks actually work before a real outage
-- To increase infrastructure costs deliberately
-- Because MCP requires failure testing
-- To generate training data for the model
+- To increase infrastructure costs deliberately || Cost isn't the goal of testing.
+- Because MCP requires failure testing || MCP doesn't require it.
+- To generate training data for the model || Failure tests aren't training data.
 = Untested fallbacks often fail.
 ? Output budget must account for…
 * The final answer plus thinking (and any summaries)
-- Only the system prompt length
-- Only the tool definitions
-- Nothing beyond the final answer
+- Only the system prompt length || The system prompt is input, not output.
+- Only the tool definitions || Tool definitions are input, not output.
+- Nothing beyond the final answer || Thinking tokens also count toward the output budget.
 = Thinking consumes output tokens.
 ? A half-open circuit breaker state means…
 * Letting a limited number of test requests through to check recovery
-- Blocking all traffic permanently until a manual reset
-- Sending double the traffic to test the dependency
-- Ignoring errors and passing every request through
+- Blocking all traffic permanently until a manual reset || Blocking everything is the open state.
+- Sending double the traffic to test the dependency || Doubling traffic risks knocking the service down again.
+- Ignoring errors and passing every request through || Passing everything is the closed state.
 = Probe before fully closing.
 
 @course ccar-solution-design | arch-cert | P-D1 17% | 🏛️
@@ -859,75 +859,75 @@ Entry point (UI, API, Slack, email) → authentication → input screening → o
 @quiz
 ? A client asks "where can we use agents?" The architect should first…
 * Clarify the business outcome, users, constraints and success metrics
-- List every agent framework available today
-- Build a demo agent to show what's possible
-- Choose the largest model for maximum capability
+- List every agent framework available today || Frameworks are a later detail.
+- Build a demo agent to show what's possible || A demo without a goal may solve nothing useful.
+- Choose the largest model for maximum capability || Model choice follows requirements.
 = Outcomes first.
 ? Policy Q&A over a handbook with citations is best served by…
 * An augmented LLM (retrieval + citations)
-- A multi-agent swarm with a coordinator
-- Computer use browsing the policy portal
-- Fine-tuning a model on the handbook
+- A multi-agent swarm with a coordinator || A swarm is overkill for single-source Q&A.
+- Computer use browsing the policy portal || Browsing a portal is slow and fragile.
+- Fine-tuning a model on the handbook || Fine-tuning can't cite sources and is costly.
 = Simplest effective family.
 ? Invoice processing always follows classify → extract → validate → post. Architecture?
 * Workflow with deterministic validation and a review queue
-- A fully autonomous agent with all tools enabled
-- A single prompt that posts directly without checks
-- A chat interface where staff paste each invoice
+- A fully autonomous agent with all tools enabled || Autonomy adds risk to a fixed process.
+- A single prompt that posts directly without checks || Posting without checks risks errors in the books.
+- A chat interface where staff paste each invoice || Manual pasting doesn't scale.
 = Predictable steps → workflow.
 ? An open-ended IT troubleshooting task with unpredictable steps suggests…
 * An agent with bounded loops, tools and escalation
-- A fixed prompt chain with predefined steps
-- Routing to one of three canned answers
-- No AI — only human technicians
+- A fixed prompt chain with predefined steps || Fixed chains can't handle unpredictable steps.
+- Routing to one of three canned answers || Canned answers miss most real issues.
+- No AI — only human technicians || This task suits a bounded agent with escalation.
 = Unpredictable steps need agentic flexibility with guardrails.
 ? Which artifact shows where sensitive data flows and is stored?
 * A data-flow diagram with trust boundaries
-- A brand style guide
-- A prompt template library
-- A token usage report
+- A brand style guide || Style guides cover branding.
+- A prompt template library || Prompt templates don't show data flow.
+- A token usage report || Usage reports show cost, not data handling.
 = Data flows inform security and compliance.
 ? A hybrid design example is…
 * A workflow with one agentic step between deterministic checks
-- Two different logos for the same product
-- Two identical prompts run for redundancy
-- A workflow with its validation steps removed
+- Two different logos for the same product || Logos have nothing to do with architecture.
+- Two identical prompts run for redundancy || Duplicated prompts are redundancy, not hybrid design.
+- A workflow with its validation steps removed || Removing validation makes it riskier, not hybrid.
 = Mix predictability and flexibility.
 ? Success metrics should be defined…
 * Before building, alongside the evaluation plan
-- After launch, once usage data exists
-- Only if a stakeholder requests them
-- Never — they constrain innovation
+- After launch, once usage data exists || Post-launch metrics can be bent to fit results.
+- Only if a stakeholder requests them || Metrics are always needed to judge success.
+- Never — they constrain innovation || Without metrics you can't tell whether it works.
 = Prevents moving goalposts.
 ? What belongs in code rather than the model in a claims flow?
 * Eligibility rules and payment limits
-- Summarizing claimant notes
-- Drafting a friendly email
-- Classifying document type
+- Summarizing claimant notes || Summarising notes is a language task suited to the model.
+- Drafting a friendly email || Drafting emails suits the model.
+- Classifying document type || Classifying document type suits the model.
 = Deterministic rules go in code.
 ? Low error tolerance and regulatory exposure push the design toward…
 * More deterministic steps and human review checkpoints
-- Fully autonomous agents for consistency
-- Higher temperature for broader coverage
-- Fewer logs to reduce compliance scope
+- Fully autonomous agents for consistency || Autonomy increases regulatory risk.
+- Higher temperature for broader coverage || Randomness adds risk.
+- Fewer logs to reduce compliance scope || Regulated systems need more auditability, not less.
 = Risk calls for control.
 ? Per-request cost estimates are part of the architecture because…
 * They determine feasibility at production volume
-- The API requires them before going live
-- Models are billed per architecture diagram
-- They're optional detail for finance teams
+- The API requires them before going live || The API doesn't require estimates.
+- Models are billed per architecture diagram || Billing is per token, not per diagram.
+- They're optional detail for finance teams || Cost often decides whether a design is viable.
 = Cost at scale can make or break a design.
 ? Where should feedback capture sit in an end-to-end flow?
 * At the user-facing output, feeding evaluation and improvement
-- Nowhere — evals make feedback unnecessary
-- Only in development environments
-- Before authentication, on the login page
+- Nowhere — evals make feedback unnecessary || Feedback complements evals.
+- Only in development environments || Real users are in production.
+- Before authentication, on the login page || Feedback relates to outputs, not login.
 = Feedback closes the improvement loop.
 ? The simplest architecture meeting requirements is preferred because…
 * It is cheaper, faster, easier to test and to operate
-- It's always more accurate than complex designs
-- Agents are not allowed in enterprise systems
-- Regulations limit how many models you can use
+- It's always more accurate than complex designs || Simple isn't always more accurate; it's cheaper to run and test.
+- Agents are not allowed in enterprise systems || Agents are allowed where they fit.
+- Regulations limit how many models you can use || Regulations don't cap model count.
 = Complexity has costs.
 
 @course ccar-eval-opt | arch-cert | P-D4 16% | 📊
@@ -984,63 +984,63 @@ Token usage (trim context, caching, concise outputs), response time (streaming, 
 @quiz
 ? An online A/B test improves CSAT but p95 latency doubles past the SLA. Decision?
 * Don't ship as-is; latency is a breached guardrail metric
-- Ship immediately because CSAT improved
-- Ignore latency since users seem happier
-- Stop tracking CSAT to simplify the decision
+- Ship immediately because CSAT improved || Shipping breaches the SLA.
+- Ignore latency since users seem happier || Ignoring a guardrail metric defeats its purpose.
+- Stop tracking CSAT to simplify the decision || Removing a metric to simplify a decision is unsound.
 = Guardrail metrics can veto a win.
 ? Hallucinated policy answers most likely need…
 * Better grounding/retrieval and permission to answer "not found"
-- A higher temperature for more careful answers
-- Longer responses with more detail
-- A stricter tone in the system prompt
+- A higher temperature for more careful answers || Higher temperature increases invention.
+- Longer responses with more detail || Longer answers add more room for invention.
+- A stricter tone in the system prompt || Tone doesn't add missing evidence.
 = Grounding addresses hallucination.
 ? A cheap model handles 95% of cases well; 5% are complex and fail. Model-mismatch fix?
 * Route complex cases to a stronger model
-- Upgrade all traffic to the stronger model
-- Accept the failures as a known limitation
-- Remove complex cases from the product
+- Upgrade all traffic to the stronger model || Upgrading everything wastes cost on easy cases.
+- Accept the failures as a known limitation || Accepting failures leaves users with bad results.
+- Remove complex cases from the product || Removing cases removes value.
 = Routing fixes mismatch cost-effectively.
 ? After an optimization that cut tokens 40%, you should…
 * Re-run evals to confirm quality didn't drop
-- Ship it and move on to the next task
-- Delete old traces to save storage
-- Raise prices to match the new costs
+- Ship it and move on to the next task || Optimisations can quietly degrade quality.
+- Delete old traces to save storage || Traces are needed to diagnose regressions.
+- Raise prices to match the new costs || Pricing is unrelated to validating quality.
 = Optimizations can regress quality.
 ? Which dataset practice keeps evals relevant?
 * Refreshing samples as real usage shifts
-- Never changing the set
-- Using only synthetic data
-- Only easy cases
+- Never changing the set || A frozen set drifts away from real usage.
+- Using only synthetic data || Synthetic data alone misses real patterns.
+- Only easy cases || Easy cases hide weaknesses.
 = Usage drifts.
 ? Which metric reflects perceived responsiveness?
 * Time to first token
-- Total monthly tokens
-- Model size
-- Number of tools
+- Total monthly tokens || Volume isn't responsiveness.
+- Model size || Model size isn't a user-facing metric.
+- Number of tools || Tool count isn't a latency metric.
 = TTFT is what users feel.
 ? Traces should include prompt version because…
 * It lets you attribute quality changes to prompt changes
-- It makes dashboards look more complete
-- It reduces the cost of each request
-- The API requires it in every call
+- It makes dashboards look more complete || Completeness for looks isn't the reason.
+- It reduces the cost of each request || It doesn't affect cost.
+- The API requires it in every call || The API doesn't require it.
 = Versioned traces enable diagnosis.
 ? Before an online A/B test, you should…
 * Pass offline evals and define decision rules
-- Skip evals
-- Change multiple things at once
-- Hide guardrail metrics
+- Skip evals || Skipping evals exposes users to regressions.
+- Change multiple things at once || Multiple changes make results unattributable.
+- Hide guardrail metrics || Hidden guardrails let harm through.
 = Offline gates protect users.
 ? Security evaluation of an assistant should include…
 * Prompt-injection and data-leakage test cases
-- Only grammar and spelling checks
-- Only latency and uptime measurements
-- No tests until an incident occurs
+- Only grammar and spelling checks || Grammar checks miss security threats.
+- Only latency and uptime measurements || Uptime isn't security.
+- No tests until an incident occurs || Waiting for incidents is too late.
 = Safety and security are measured dimensions.
 ? Responses are correct but slow; outputs average 1,200 tokens where 300 suffice. Lever?
 * Constrain output length/format
-- Switch to a bigger model
-- Add more retrieved context
-- Raise the temperature
+- Switch to a bigger model || Bigger models are usually slower.
+- Add more retrieved context || More context adds latency.
+- Raise the temperature || Temperature doesn't shorten output.
 = Output tokens drive latency.
 
 @course ccar-governance | arch-cert | P-D5 14% | ⚖️
@@ -1096,63 +1096,63 @@ Architects document data flows, retention, processing locations and vendor agree
 @quiz
 ? An AI drafts loan-denial letters. Governance requirement?
 * Human review before sending, with documented reasoning and fairness monitoring
-- Fully automated sending to reduce processing time
-- No logging, to protect applicant privacy
-- A single annual sample review of the letters
+- Fully automated sending to reduce processing time || Automation without review in high-stakes decisions risks unfair harm.
+- No logging, to protect applicant privacy || Without logs there's no accountability or auditability.
+- A single annual sample review of the letters || Annual sampling is far too infrequent for this risk.
 = High-impact decisions need HITL.
 ? Reviewers approve 99.9% of AI outputs in seconds. Risk?
 * Rubber-stamping — the reviews have stopped being meaningful
-- None — it shows the AI is highly accurate
-- Only that reviews add a little latency
-- That the AI is using too few tokens
+- None — it shows the AI is highly accurate || A near-perfect approval rate in seconds suggests no real review.
+- Only that reviews add a little latency || The issue is meaningless oversight, not latency.
+- That the AI is using too few tokens || Token count isn't the concern.
 = Oversight must be real.
 ? Processing patient records with Claude requires first…
 * Confirming HIPAA-eligible setup and agreements with legal
-- Adding a medical disclaimer to every response
-- Using a smaller model to limit data exposure
-- Disabling logs while keeping everything else
+- Adding a medical disclaimer to every response || Disclaimers don't satisfy HIPAA.
+- Using a smaller model to limit data exposure || Model size doesn't address compliance.
+- Disabling logs while keeping everything else || Disabling logs isn't a compliance programme.
 = PHI needs compliant setup.
 ? A US federal agency workload needs…
 * A FedRAMP-authorized deployment environment
-- Any public endpoint with HTTPS
-- Personal accounts for each staff member
-- No security review for pilot projects
+- Any public endpoint with HTTPS || Federal workloads need authorised environments.
+- Personal accounts for each staff member || Personal accounts break governance.
+- No security review for pilot projects || Federal pilots still need review.
 = Federal workloads require authorization.
 ? GDPR data minimization means…
 * Sending and storing only the personal data necessary for the purpose
-- Storing all data forever in case it's needed
-- Encrypting nothing to reduce processing
-- Compressing personal data to save space
+- Storing all data forever in case it's needed || That's the opposite of minimisation.
+- Encrypting nothing to reduce processing || Encryption is a separate safeguard, and should be on.
+- Compressing personal data to save space || Compression doesn't reduce what's collected.
 = Collect and process only what's needed.
 ? Which is a fairness evaluation practice?
 * Comparing quality metrics across demographic and language segments
-- Testing only in English to keep results comparable
-- Ignoring outcome differences between groups
-- Using a single test case per feature
+- Testing only in English to keep results comparable || English-only testing hides gaps for other users.
+- Ignoring outcome differences between groups || Ignoring differences is the opposite of fairness.
+- Using a single test case per feature || One case per feature can't reveal disparities.
 = Segment-level evaluation reveals bias.
 ? A misuse scenario register is used to…
 * Document risks and drive guardrails and red-team tests
-- Track which users misuse the system for HR action
-- Replace evals with a written risk list
-- Store API keys for incident responders
+- Track which users misuse the system for HR action || It documents risks, not individual users.
+- Replace evals with a written risk list || It complements evals rather than replacing them.
+- Store API keys for incident responders || Secrets belong in a secret store.
 = Systematic risk management.
 ? Override data from human reviewers should…
 * Feed back into prompts, evals and thresholds
-- Be discarded after each review cycle
-- Be hidden from the engineering team
-- Be used only to calculate reviewer pay
+- Be discarded after each review cycle || Overrides are valuable signals.
+- Be hidden from the engineering team || Engineers need them to improve the system.
+- Be used only to calculate reviewer pay || That misses their main value.
 = Disagreements are improvement signals.
 ? Transparency to end users includes…
 * Disclosing AI involvement and offering a human option
-- Hiding AI involvement to avoid bias
-- Removing human support channels
-- Never explaining the system's limits
+- Hiding AI involvement to avoid bias || Hiding AI use undermines trust and may breach rules.
+- Removing human support channels || Removing human options harms users.
+- Never explaining the system's limits || Users need to know limits to rely on the system appropriately.
 = Trust requires transparency.
 ? Retention settings for conversation logs should be set by…
 * A documented policy aligned with legal requirements
-- The vendor default, kept forever
-- Each user individually, ad hoc
-- The model, based on content
+- The vendor default, kept forever || Defaults may not meet legal needs.
+- Each user individually, ad hoc || Ad hoc choices are inconsistent and unauditable.
+- The model, based on content || Retention is a policy decision, not a model choice.
 = Retention is a governance decision.
 
 @course ccar-stakeholder | arch-cert | P-D6 14% · P-D7 7% | 🤝
@@ -1205,49 +1205,49 @@ Pilot → feedback → iterate → expand. Set expectations early about accuracy
 @quiz
 ? Which is a service-level requirement?
 * p95 latency under 3 seconds during business hours
-- The codebase must use Python
-- The team should feel more motivated
-- Printing should be reduced by half
+- The codebase must use Python || A language choice is a technical constraint.
+- The team should feel more motivated || Motivation is a hoped-for outcome, not a service level.
+- Printing should be reduced by half || That's a business outcome, not a service level.
 = SLAs specify performance and availability.
 ? An ADR should include…
 * Context, decision, options considered, trade-offs and consequences
-- Only the final code that was merged
-- Meeting attendance and catering notes
-- The model weights that were used
+- Only the final code that was merged || Code doesn't explain why a decision was made.
+- Meeting attendance and catering notes || Attendance isn't decision context.
+- The model weights that were used || Weights aren't part of a decision record.
 = ADRs preserve reasoning.
 ? Best way to present a trade-off to executives?
 * Outcome, evidence, risk and a clear recommendation/ask
-- A 40-slide technical deep dive
-- Raw logs
-- A list of options with no recommendation
+- A 40-slide technical deep dive || Executives need the decision, not a deep dive.
+- Raw logs || Raw logs aren't a decision aid.
+- A list of options with no recommendation || Executives need a recommendation.
 = Lead with outcomes and a recommendation.
 ? Requirements gathered in workshops should be…
 * Written up and confirmed with stakeholders
-- Kept in the facilitator's memory
-- Assumed later during development
-- Dropped if they're inconvenient
+- Kept in the facilitator's memory || Unwritten requirements get lost.
+- Assumed later during development || Assumptions cause rework.
+- Dropped if they're inconvenient || Inconvenient requirements still matter.
 = Written confirmation prevents misunderstanding.
 ? Expectations about AI accuracy should be set…
 * Early, with measured eval results and known limits
-- After users start complaining
-- Never — accuracy speaks for itself
-- Only in the contract's fine print
+- After users start complaining || Late expectation-setting damages trust.
+- Never — accuracy speaks for itself || Unmeasured accuracy invites misunderstanding.
+- Only in the contract's fine print || Fine print isn't real expectation-setting.
 = Early honesty builds trust.
 ? Developer enablement with Claude Code at scale is best achieved by…
 * Shared settings, MCP config, skills and managed policies plus training
-- Letting every developer configure everything from scratch
-- Banning all customization to keep things consistent
-- Sharing documentation links and nothing else
+- Letting every developer configure everything from scratch || Everyone starting from scratch creates inconsistency.
+- Banning all customization to keep things consistent || Blanket bans lose valuable tailoring.
+- Sharing documentation links and nothing else || Docs alone rarely drive adoption.
 = Consistency and enablement.
 ? A useful developer-productivity metric is…
 * Cycle time from ticket to merged PR (with quality held constant)
-- Lines of code written per developer
-- Number of prompts typed per day
-- Total tokens consumed per team
+- Lines of code written per developer || Lines of code reward verbosity.
+- Number of prompts typed per day || Prompt count isn't productivity.
+- Total tokens consumed per team || Token spend isn't value.
 = Outcome metrics over activity metrics.
 ? Stakeholder feedback during a pilot should…
 * Be collected systematically and fed into prioritized iterations
-- Be ignored until general availability
-- Only be collected from executives
-- Replace the evaluation suite entirely
+- Be ignored until general availability || Ignoring pilot feedback wastes the pilot.
+- Only be collected from executives || Users' feedback matters, not just executives'.
+- Replace the evaluation suite entirely || Feedback complements evals rather than replacing them.
 = Feedback drives iteration.

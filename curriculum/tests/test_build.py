@@ -25,17 +25,17 @@ print("@lesson inside a code fence is not a directive")
 
 @quiz
 ? Question one?
-- wrong
+- wrong || Not this.
 * right
 = Because.
 ? Question two?
 * right
-- wrong
+- wrong || Not this.
 = Because.
 ? Question three?
-- wrong
+- wrong || Not this.
 * right
-- also wrong
+- also wrong || Nor this.
 = Because.
 """
 
@@ -121,3 +121,28 @@ def test_lab_embeds_reference_real_labs():
         for l in c["lessons"]:
             for lab in __import__("re").findall(r'data-lab="([a-z0-9-]+)"', l["html"]):
                 assert lab in ids, f"{c['id']} embeds unknown lab {lab}"
+
+
+def test_option_notes_are_parsed(tmp_path):
+    q = parse_text(tmp_path, SAMPLE)[0]["quiz"][2]
+    assert q["options"] == ["wrong", "right", "also wrong"]
+    assert q["why"] == ["Not this.", "", "Nor this."]
+
+
+def test_wrong_option_without_note_is_rejected(tmp_path):
+    bad = SAMPLE.replace("- also wrong || Nor this.", "- also wrong")
+    errs = build.validate(parse_text(tmp_path, bad))
+    assert any("why it's wrong" in e for e in errs)
+
+
+def test_every_real_wrong_option_has_a_note():
+    for c in build.load_courses():
+        for q in c["quiz"]:
+            for i, note in enumerate(q["why"]):
+                assert i == q["answer"] or len(note) >= 12, (c["id"], q["q"], q["options"][i])
+
+
+def test_all_lab_files_are_bundled():
+    ids = build.lab_ids()
+    assert {"wb-messages", "wb-tool", "sim-claims"} <= ids
+    assert len(ids) == 18

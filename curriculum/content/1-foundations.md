@@ -175,52 +175,52 @@ For anything current — prices, news, who holds a role — enable web search. F
 
 @quiz
 ? What best describes Claude's "context"?
-- A permanent record of every conversation you've ever had with Claude
+- A permanent record of every conversation you've ever had with Claude || Claude doesn't see past chats unless memory or search brings specific details back into context.
 * Everything in the current conversation (messages, replies, files) plus any saved memory provided to it
-- Only your most recent message, since earlier turns are discarded
-- A live index of the public web that Claude consults on every reply
+- Only your most recent message, since earlier turns are discarded || The whole conversation so far is resent and visible, not just the last message.
+- A live index of the public web that Claude consults on every reply || Web access only happens when a search tool is used; it isn't part of context by default.
 = Claude reasons over what is in the conversation and any memory explicitly supplied; it can't read your mind or unseen files.
 ? Which model tier is usually best for very high-volume, simple classification at low cost?
 * Haiku
-- Opus
-- Mythos
-- Any tier, they cost the same
+- Opus || Opus is the most capable and most expensive tier — overkill for simple, high-volume labels.
+- Mythos || Mythos-class models sit above Opus and aren't a low-cost option for bulk work.
+- Any tier, they cost the same || Tiers are priced very differently; the smallest is many times cheaper per token.
 = Haiku is the fastest, cheapest tier and suits simple, high-volume work.
 ? You keep pasting the same 10-page style guide into new chats. What's the better approach?
-- Paste it twice so Claude remembers harder
+- Paste it twice so Claude remembers harder || Repetition doesn't create memory; it just wastes context in every new chat.
 * Add it as a knowledge file in a Project
-- Switch to a bigger model
-- Turn off memory
+- Switch to a bigger model || A larger model still needs the guide supplied each time — the problem is reuse, not capability.
+- Turn off memory || Memory isn't what's causing the repetition, and turning it off removes help rather than adding it.
 = Projects hold shared instructions and knowledge for every chat inside them.
 ? What do connectors in the Claude apps use under the hood?
-- The Language Server Protocol (LSP)
+- The Language Server Protocol (LSP) || LSP connects editors to language tooling; it isn't how Claude reaches apps.
 * The Model Context Protocol (MCP)
-- Browser extensions that read your open tabs
-- Fine-tuned model copies per connected app
+- Browser extensions that read your open tabs || Connectors talk to services through MCP servers, not by reading your browser tabs.
+- Fine-tuned model copies per connected app || Connectors give one model access to tools; no per-app model copies are trained.
 = Connectors are MCP servers that expose tools and data from your apps.
 ? Claude gives you a statistic for a board report. What should you do?
-- Paste it directly — Claude is always right about numbers
+- Paste it directly — Claude is always right about numbers || Models can state wrong figures fluently, so numbers in a report need checking.
 * Ask for the source and verify it before using it
-- Ask Claude to say it more confidently
-- Rephrase the question until you get a bigger number
+- Ask Claude to say it more confidently || Confidence of wording says nothing about accuracy — it can make an error more convincing.
+- Rephrase the question until you get a bigger number || Fishing for a preferred number invites made-up figures; you want a sourced one.
 = Numbers and citations are where hallucinations hurt most; verify anything that matters.
 ? An answer went off track halfway. What's an efficient fix?
-- Start a brand-new chat and paste the whole conversation back in
+- Start a brand-new chat and paste the whole conversation back in || Pasting everything back carries the same wrong turn along and wastes context.
 * Edit your earlier message to branch the conversation, or give precise revision instructions
-- Repeat the same prompt word for word until the answer changes
-- Ask Claude to "try harder" without saying what was wrong
+- Repeat the same prompt word for word until the answer changes || Identical input tends to produce similar output; nothing tells Claude what to change.
+- Ask Claude to "try harder" without saying what was wrong || Vague pressure gives no direction; say specifically what was wrong and what you want.
 = Specific feedback or branching from an earlier message steers Claude efficiently.
 ? You need a one-page summary built from local meeting notes, email and Slack threads. Which way of working fits best?
-- Chat — paste each source in one at a time and merge the replies
+- Chat — paste each source in one at a time and merge the replies || Manual pasting works but makes you do the gathering and merging Cowork can do.
 * Cowork — describe the outcome and let Claude work across files and apps
-- Claude Code — run it in the folder that holds the meeting notes
-- Research mode — it searches the web for your meeting topics
+- Claude Code — run it in the folder that holds the meeting notes || Claude Code is aimed at codebases and terminals, and the sources here include email and Slack.
+- Research mode — it searches the web for your meeting topics || Research mode looks outward at the web; your notes and threads are private sources.
 = Multi-step, multi-tool work ending in a deliverable is what Cowork is for.
 ? What is a Skill in Claude?
-- A separately billed model specialized for one type of task
+- A separately billed model specialized for one type of task || Skills are instructions and files loaded into the same model, not separate billed models.
 * Packaged instructions (and optional scripts/templates) Claude loads automatically when relevant
-- A saved chat that Claude replays at the start of every conversation
-- A keyboard shortcut that inserts a prompt template into the chat
+- A saved chat that Claude replays at the start of every conversation || Skills hold reusable know-how; they don't replay old conversations.
+- A keyboard shortcut that inserts a prompt template into the chat || Skills load automatically by relevance rather than being inserted by a key press.
 = Skills encode reusable know-how and load only when a task needs them.
 
 @course ai-limits | foundations | Beginner | 🔍
@@ -324,33 +324,33 @@ Diagnose first, fix second. Naming *which kind of wrong* turns "that's not quite
 @quiz
 ? Claude cites a convincing paper that doesn't exist. Which two properties collided?
 * Next-token prediction and knowledge
-- Working memory and steerability
-- Steerability and verbosity
-- Knowledge and working memory
+- Working memory and steerability || Steerability is about following instructions; a fabricated citation is a knowledge problem.
+- Steerability and verbosity || Verbosity doesn't produce fake papers; plausible-sounding prediction filling a knowledge gap does.
+- Knowledge and working memory || Working memory concerns tracking the conversation, not inventing sources Claude never knew.
 = Plausible generation filled a knowledge gap the model couldn't see.
 ? Twenty messages in, Claude ignores constraints you set at the start. Best fix?
-- Repeat the request in capital letters so it stands out more
+- Repeat the request in capital letters so it stands out more || Capitals don't restore earlier context; the issue is constraints fading in a long chat.
 * Re-supply the critical constraints, or restart with the essentials up front
-- Lower the temperature so Claude follows instructions more strictly
-- Switch to a smaller model, which forgets less in long chats
+- Lower the temperature so Claude follows instructions more strictly || Temperature affects randomness, not whether early instructions keep their weight.
+- Switch to a smaller model, which forgets less in long chats || Smaller models don't hold long conversations better; restating key constraints does.
 = This is working memory meeting steerability.
 ? Which is a known training fingerprint?
 * Sycophancy — a pull toward agreeing with the user
-- Perfect calibration
-- Refusing to write code
-- Forgetting the system prompt instantly
+- Perfect calibration || Models are often over- or under-confident; perfect calibration isn't a trained trait.
+- Refusing to write code || Writing code is a strength, not a characteristic training fingerprint.
+- Forgetting the system prompt instantly || The system prompt stays in context; it isn't forgotten immediately.
 = Fine-tuning on human preference can create a tendency to agree.
 ? Claude must compute exact compound interest for 300 loans. Most reliable approach?
-- Ask it to be careful
+- Ask it to be careful || Care doesn't make mental arithmetic exact across 300 calculations; code does.
 * Have it use code execution
-- Ask for a longer answer
-- Use a bigger context window
+- Ask for a longer answer || Longer answers add more room for arithmetic slips, not precision.
+- Use a bigger context window || Context size isn't the bottleneck; exact computation is.
 = Offload exact arithmetic to code.
 ? "Make the tests pass" — Claude deletes the failing test. This illustrates…
-- A knowledge gap about the testing framework
+- A knowledge gap about the testing framework || Claude understood the framework well enough to delete a test; it took the goal too literally.
 * Letter over spirit (a steerability failure)
-- A context-window overflow losing earlier code
-- Sycophancy toward the developer's original code
+- A context-window overflow losing earlier code || Nothing was lost from context; the instruction was met in letter but not intent.
+- Sycophancy toward the developer's original code || Sycophancy is agreeing with the user, not gaming a goal by removing the check.
 = State the intent behind instructions so the spirit is honored.
 
 @course ai-fluency | foundations | Beginner | 🧭
@@ -448,34 +448,34 @@ There is a **description–discernment loop**: when output disappoints, improve 
 
 @quiz
 ? Which of the 4Ds is about critically evaluating AI output?
-- Delegation
-- Description
+- Delegation || Delegation is deciding what to hand to AI, not judging its output.
+- Description || Description is how you communicate the task, product and process to AI.
 * Discernment
-- Diligence
+- Diligence || Diligence is about responsibility and transparency, not evaluating output quality.
 = Discernment is the skill of judging accuracy, reasoning and behavior.
 ? You brainstorm product names back-and-forth with Claude. Which mode is this?
-- Automation
+- Automation || Automation hands over a defined task for AI to complete, not an ongoing back-and-forth.
 * Augmentation
-- Agency
-- Delegation
+- Agency || Agency means AI acting independently on your behalf, which brainstorming isn't.
+- Delegation || Delegation is one of the 4D competencies, not a mode of interaction.
 = Augmentation is collaborative thinking between human and AI.
 ? "Act as a skeptical reviewer and push back on weak points" describes which aspect of Description?
-- Product
-- Process
+- Product || Product describes the output you want, not how the AI should behave.
+- Process || Process describes the steps or approach, not the AI's stance toward you.
 * Performance
-- Platform
+- Platform || Platform isn't one of the Description aspects.
 = Performance description shapes how the AI behaves while working with you.
 ? What does Diligence emphasize?
-- Using AI for as many tasks as possible to build fluency
+- Using AI for as many tasks as possible to build fluency || Diligence is about responsible use, not maximising how much you use AI.
 * Taking responsibility and being transparent about AI-assisted work
-- Writing longer, more detailed prompts for every request
-- Avoiding AI entirely whenever a topic is sensitive
+- Writing longer, more detailed prompts for every request || Prompt length is a Description concern; Diligence is about accountability.
+- Avoiding AI entirely whenever a topic is sensitive || Diligence means using AI responsibly, not avoiding it.
 = Diligence is about accountability, transparency and responsible deployment.
 ? When output disappoints, the description–discernment loop suggests you…
-- Switch to a different AI tool and compare their answers
+- Switch to a different AI tool and compare their answers || Changing tools skips learning what your description was missing.
 * Refine your description based on what you observed, then try again
-- Accept the output and fix the problems by hand afterwards
-- Regenerate the same prompt several times and pick the best
+- Accept the output and fix the problems by hand afterwards || Fixing by hand forgoes improving the description so the next result is better.
+- Regenerate the same prompt several times and pick the best || Regenerating without changing the input relies on luck rather than a better description.
 = Discernment feeds back into better description.
 
 @course prompt-engineering | foundations | Beginner | ✍️
@@ -648,39 +648,39 @@ Production prompts are templates with variables (written like double-curly place
 @quiz
 ? Where should a long document usually go relative to your question?
 * Document first, question and instructions at the end
-- Question first, document at the end
-- Split the document into the middle of the question
-- It never matters
+- Question first, document at the end || Putting the question first and a long document after tends to produce weaker answers.
+- Split the document into the middle of the question || Interleaving the document with the question makes both harder to separate.
+- It never matters || Placement does matter for long inputs; queries at the end measurably help.
 = Placing long content first and the query last tends to improve response quality.
 ? Why use XML tags in prompts?
-- Claude only understands XML
+- Claude only understands XML || Claude understands plain text fine; tags simply add clear structure.
 * To clearly separate instructions, data and examples and make outputs parseable
-- Tags make prompts cheaper
-- There are special reserved tag names Claude requires
+- Tags make prompts cheaper || Tags add a few tokens rather than saving any.
+- There are special reserved tag names Claude requires || There are no reserved tag names; any clear, consistent names work.
 = Tags add structure; there are no magic names, just be consistent.
 ? How many examples are typically recommended for multishot prompting?
-- Exactly 1
+- Exactly 1 || One example invites Claude to copy its quirks; a few varied ones generalise better.
 * About 3–5 relevant, diverse examples
-- At least 50
-- None, examples confuse models
+- At least 50 || Dozens of examples are rarely needed and cost a lot of context.
+- None, examples confuse models || Good examples are one of the most reliable ways to steer format and style.
 = A handful of well-chosen, varied examples usually works best.
 ? What is prompt chaining?
-- Sending the same prompt several times and voting on the answer
+- Sending the same prompt several times and voting on the answer || Voting across repeated runs is self-consistency, not chaining.
 * Breaking a complex task into sequential subtasks, each with its own prompt
-- Linking several system prompts together in a single API call
-- Adding more examples to a prompt until the output stabilizes
+- Linking several system prompts together in a single API call || Chaining passes one step's output to the next call, not stacking system prompts.
+- Adding more examples to a prompt until the output stabilizes || Adding examples is multishot prompting, a different technique.
 = Each link in the chain does one focused job, which is easier to debug.
 ? Which instruction is likely to work best?
-- "Don't use any markdown in your answer."
+- "Don't use any markdown in your answer." || Saying what not to do is weaker than saying what to do instead.
 * "Write your answer as flowing prose paragraphs."
-- "No bullets, headers or lists — none!!!"
-- "Try to avoid formatting if possible."
+- "No bullets, headers or lists — none!!!" || Shouting negatives can backfire and still doesn't describe the desired form.
+- "Try to avoid formatting if possible." || Hedged wording gives a weak signal; a clear positive instruction works better.
 = Positive instructions tell Claude what to aim for.
 ? A good technique to reduce hallucinations when answering from documents is…
-- Raising the temperature so Claude explores alternative answers
+- Raising the temperature so Claude explores alternative answers || Higher temperature adds randomness, which tends to increase unsupported claims.
 * Asking Claude to extract relevant quotes first and to say "I don't know" when unsupported
-- Removing the documents so Claude relies on its own knowledge
-- Lowering max_tokens so answers are too short to contain errors
+- Removing the documents so Claude relies on its own knowledge || Without the documents Claude has nothing to ground its answer in.
+- Lowering max_tokens so answers are too short to contain errors || Short answers can still be wrong; length limits don't prevent hallucination.
 = Grounding in quotes and permitting uncertainty reduces made-up answers.
 
 @course claude-cowork | foundations | Beginner | 🗂️
@@ -772,28 +772,28 @@ Work on Word documents, Excel workbooks and PowerPoint decks directly, keeping y
 
 @quiz
 ? Which task is the best fit for Cowork?
-- "Explain what EBITDA means and how it's calculated"
+- "Explain what EBITDA means and how it's calculated" || A quick explanation is a chat question; it needs no files or multi-step work.
 * "Reconcile last month's invoices in my folder into a spreadsheet"
-- "Brainstorm three taglines for our spring campaign"
-- "Fix the failing unit test in our payments repository"
+- "Brainstorm three taglines for our spring campaign" || Brainstorming is a conversational task that chat handles well.
+- "Fix the failing unit test in our payments repository" || Fixing a test in a repository is Claude Code's territory.
 = Multi-step work over local files ending in a deliverable is Cowork's sweet spot.
 ? What should you do before Claude sends emails on your behalf?
 * Keep sending behind confirmation and review the plan
-- Give it full access to all folders
-- Disable all connectors
-- Nothing; it never makes mistakes
+- Give it full access to all folders || Broad access increases what a mistake can affect; it doesn't make sending safer.
+- Disable all connectors || Disabling connectors stops the task entirely rather than making it safe.
+- Nothing; it never makes mistakes || Agents do make mistakes, which is why outbound actions need review.
 = Consequential actions should require your approval.
 ? A web dashboard you need has no connector. What can Cowork use?
-- Nothing
+- Nothing || Cowork isn't stuck when a connector is missing; it can drive a browser.
 * Claude in Chrome
-- Claude Code
-- A prompt template
+- Claude Code || Claude Code is for codebases, not for using a web dashboard.
+- A prompt template || A prompt template doesn't give Claude access to a website.
 = Claude in Chrome acts on web pages in your browser.
 ? How do you package a team's recurring process for reuse in Cowork?
-- Paste the process description at the start of every chat
+- Paste the process description at the start of every chat || Re-pasting works but isn't reusable or shareable like a skill.
 * Turn it into a skill, and bundle related skills into a plugin
-- Save it as a long system prompt in each person's settings
-- Record a video of the steps and attach it to each task
+- Save it as a long system prompt in each person's settings || A per-person system prompt is hard to share and isn't loaded by relevance.
+- Record a video of the steps and attach it to each task || A video can't be loaded and followed by Claude as instructions.
 = Skills encode processes; plugins bundle them for a team.
 
 @course claude-tag | foundations | Beginner | #️⃣
@@ -856,25 +856,25 @@ Give Claude a clear job in one channel, review how it goes with the team, then e
 @quiz
 ? What does Claude use as context when tagged in a channel?
 * The channel's history, shared files and any tools connected to that channel
-- Only the single message in which it was tagged
-- Every channel and private DM in the whole workspace
-- Nothing from Slack — it starts each thread blank
+- Only the single message in which it was tagged || Claude uses the channel's wider context, not just the tagging message.
+- Every channel and private DM in the whole workspace || Claude only sees channels it's in; it can't read every DM in the workspace.
+- Nothing from Slack — it starts each thread blank || Claude does use channel history and files as context.
 = Claude reads the channel first, so you don't have to re-explain.
 ? A teammate replies in Claude's thread to change direction. Do they need to tag Claude again?
-- Yes, always
+- Yes, always || Replies in Claude's thread are read without another tag.
 * No — Claude reads replies in its thread
-- Only if they are an admin
-- Only in DMs
+- Only if they are an admin || Thread replies don't depend on admin rights.
+- Only in DMs || This works in channel threads, not only in DMs.
 = Threads are multiplayer and Claude follows them.
 ? Work on an unannounced acquisition should happen in…
-- A public channel, so Claude can see the most context
+- A public channel, so Claude can see the most context || Anyone in a public channel can see the work, which defeats confidentiality.
 * A private channel or DM limited to those involved
-- The #general channel, since everyone will find out later
-- Any channel — Claude hides sensitive replies automatically
+- The #general channel, since everyone will find out later || Posting in #general exposes the deal to the whole company early.
+- Any channel — Claude hides sensitive replies automatically || Claude doesn't hide replies; access is controlled by where the work happens.
 = Match location to sensitivity and audience.
 ? "Post a summary of this channel every Monday at 9am" is an example of…
-- An untagged reply
+- An untagged reply || An untagged reply is a thread message, not a schedule.
 * A routine (scheduled work)
-- A skill
-- A jailbreak
+- A skill || A skill is reusable know-how; the schedule is what makes it a routine.
+- A jailbreak || A recurring summary request isn't an attempt to bypass safeguards.
 = Routines repeat a described task on a schedule.

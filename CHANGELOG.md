@@ -4,7 +4,19 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- **Adaptive study plan**: set a path, exam date and daily time to get a countdown, readiness by weighted domain, mastery per course and a daily task list (lessons in weak domains, weak-spot drill, due flashcards, a lab, timed mocks).
+- **Weak-spot drills** that sample questions by your error history, course mastery and domain weight. Every answer is now tracked per question.
+- **A reason for every wrong option**: 1,239 new notes across all 413 questions, shown after answering and in mistake reviews. The validator now requires them.
+- **6 practice workbenches** that validate what you write offline: Messages API request, strict tool schema, SKILL.md, hooks settings, MCP JSON-RPC messages and subagent definitions.
+- **3 branching FDE customer simulations** (fictional insurer, retailer and bank) with trust, value and risk meters and a graded debrief.
+- Labs hub grouped into simulations, workbenches and customer simulations; new labs embedded in 9 lessons.
+- **Android 15–17 experience**: edge-to-edge with live insets, predictive back with an in-page preview, optional Material You dynamic color, system haptics (no permission needed), Android 12+ splash screen, themed monochrome icon, and a navigation rail on large screens.
+- Material 3 Expressive-style motion: spring curves, directional page transitions and shape changes on press.
+- Tests for option notes and bundled labs; the smoke test now covers workbenches, a full customer simulation, the study plan, drills, predictive back and the navigation rail.
+
 ### Changed
+- Target SDK 35.
 - **Renamed the app to Cairn**, with an original logo, color palette and app id (`com.cairnlearn.app`), to avoid confusion with official Anthropic properties. Existing browser progress migrates automatically.
 - Curriculum checked against the official course outlines: strict tool use, the forced `tool_choice` limits on the newest models, programmatic tool calling, prompt-caching economics, Claude Code steering (rewind, directed compaction, `/goal`, `/loop`, worktrees), verifying unsupervised runs, skills troubleshooting, subagent design, MCP resource templates and transport configuration.
 - Rewrote distractors for 282 quiz questions so the correct answer is no longer given away by its length.

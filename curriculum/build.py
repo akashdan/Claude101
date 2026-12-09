@@ -125,9 +125,16 @@ GLOSSARY = [
 LAB_RE = re.compile(r"^\[\[lab:([a-z0-9-]+)\]\]$", re.M)
 
 
+REQUIRE_OPTION_NOTES = True  # every wrong option must explain why it is wrong
+JS_FILES = ["labs.js", "workbench.js", "scenarios.js", "app.js"]  # load order matters: app.js last
+
+
 def lab_ids():
-    """Lab ids declared in web/labs.js (used to validate [[lab:id]] embeds)."""
-    return set(re.findall(r'id: "([a-z0-9-]+)", title:', (WEB / "labs.js").read_text(encoding="utf-8")))
+    """Lab ids declared in the lab, workbench and scenario files (used to validate [[lab:id]] embeds)."""
+    ids = set()
+    for f in JS_FILES[:-1]:
+        ids |= set(re.findall(r'id: "([a-z0-9-]+)", (?:kind: "[a-z]+", )?title:', (WEB / f).read_text(encoding="utf-8")))
+    return ids
 
 
 def render_md(src: str) -> str:
@@ -205,10 +212,13 @@ def parse(path):
         elif mode == "quiz":
             if line.startswith("? "):
                 q = {"q": line[2:].strip(), "options": [], "answer": -1, "explain": ""}; cur["quiz"].append(q)
-            elif line.startswith("- "): q["options"].append(line[2:].strip())
-            elif line.startswith("* "):
-                q["answer"] = len(q["options"]); q["options"].append(line[2:].strip())
-                q["correct_count"] = q.get("correct_count", 0) + 1
+            elif line.startswith("- ") or line.startswith("* "):
+                text, _, note = line[2:].partition(" || ")
+                if line.startswith("* "):
+                    q["answer"] = len(q["options"])
+                    q["correct_count"] = q.get("correct_count", 0) + 1
+                q["options"].append(text.strip())
+                q.setdefault("why", []).append(note.strip())
             elif line.startswith("= "): q["explain"] = line[2:].strip()
     if mode == "lesson":
         flush_lesson()
@@ -257,6 +267,9 @@ def validate(courses):
             if len(q["options"]) < 2: errs.append(f"{tag}: needs at least 2 options")
             if len(set(o.lower() for o in q["options"])) != len(q["options"]): errs.append(f"{tag}: duplicate options")
             if not q["explain"]: errs.append(f"{tag}: missing '= explanation'")
+            missing = [o for i, o in enumerate(q["options"]) if i != q["answer"] and not q.get("why", [""] * 9)[i]]
+            if REQUIRE_OPTION_NOTES and missing:
+                errs.append(f"{tag}: wrong option(s) need a ' || why it's wrong' note: {missing}")
     return errs
 
 
@@ -304,12 +317,13 @@ def main(argv=None):
         c.pop("source", None)
         for q in c["quiz"]:
             q.pop("correct_count", None)
+            if not any(q.get("why", [])): q.pop("why", None)
     data = {"tracks": TRACKS, "courses": courses, "glossary": GLOSSARY,
             "version": __import__("os").environ.get("APP_VERSION_NAME", "dev")}
     js_data = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     pyg = HtmlFormatter(style="monokai").get_style_defs(".hl")
     css = (WEB / "styles.css").read_text(encoding="utf-8") + "\n" + pyg + "\n.hl{background:#0a0a0c!important}"
-    app = (WEB / "labs.js").read_text(encoding="utf-8") + "\n" + (WEB / "app.js").read_text(encoding="utf-8")
+    app = "\n".join((WEB / f).read_text(encoding="utf-8") for f in JS_FILES)
     tpl = (WEB / "index.src.html").read_text(encoding="utf-8")
     out = tpl.replace("/*CSS*/", css).replace("/*DATA*/", "window.ACADEMY_DATA=" + js_data + ";").replace("/*APP*/", app)
     DIST.mkdir(exist_ok=True)

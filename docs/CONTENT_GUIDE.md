@@ -32,9 +32,9 @@ Markdown body. Fenced code blocks, tables, **bold**, `code` and lists all work.
 
 @quiz
 ? Question text?
-- A wrong option
+- A wrong option || Why this option is wrong
 * The single correct option
-- Another wrong option
+- Another wrong option || Why this one is wrong too
 = Explanation shown after answering — say *why*.
 ```
 
@@ -49,12 +49,12 @@ Markdown body. Fenced code blocks, tables, **bold**, `code` and lists all work.
 | `resource: Title \| URL` | Optional extra links; repeatable. |
 | `@lesson Title \| minutes` | Starts a lesson. The lesson id is derived from the title, so changing a title resets learners' progress for that lesson. |
 | `@takeaways` | Bullet list (`- `) of key points. |
-| `@quiz` | Questions: `?` question, `-` wrong option, `*` correct option, `=` explanation. |
+| `@quiz` | Questions: `?` question, `-` wrong option (with ` \|\| why it's wrong`), `*` correct option, `=` explanation. |
 
 ### Examples and labs
 
 - Give every course at least one `> EXAMPLE:` callout: a realistic, **fictional** organization applying the concept, with concrete numbers where helpful. Don't reuse case studies from official courses.
-- Embed a related lab with `[[lab:<id>]]` on its own line. Valid ids are those in `curriculum/web/labs.js`; the validator rejects unknown ids.
+- Embed a related lab with `[[lab:<id>]]` on its own line. Valid ids are those in `curriculum/web/labs.js`, `workbench.js` and `scenarios.js`; the validator rejects unknown ids.
 
 ### Weighting for timed exams
 
@@ -77,6 +77,7 @@ In certification and FDE paths, put the weight in the level label, e.g. `Domain 
 - Scenario-based where possible: describe a situation and ask for the *best* action.
 - One unambiguously correct answer. Distractors should be plausible, not silly.
 - The explanation should teach the principle, not just restate the answer.
+- Every wrong option needs a short note after ` || ` saying why it's wrong. The app shows it to learners who picked that option, and the validator rejects questions without one.
 - Keep options similar in length and plausibility. A test fails if the correct option is more than 2.2× longer than every distractor.
 - Aim for 10–18 questions per certification-domain course and at least 3 elsewhere.
 

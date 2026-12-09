@@ -9,7 +9,7 @@
   /* ---------- storage (offline, localStorage with memory fallback) ---------- */
   var KEY = "cairn_v1", OLD_KEY = "claude_academy_v1", mem = null;
   function blank() {
-    return { done: {}, quiz: {}, labs: {}, onboarded: false, xp: 0, streak: { n: 0, last: "" }, bookmarks: [], notes: {}, cards: {}, activity: {}, last: null,
+    return { done: {}, quiz: {}, labs: {}, qs: {}, plan: null, planDone: {}, onboarded: false, xp: 0, streak: { n: 0, last: "" }, bookmarks: [], notes: {}, cards: {}, activity: {}, last: null,
       settings: { theme: "dark", fs: 16, goal: 40 } };
   }
   function load() {
@@ -55,6 +55,11 @@
     return { lessons: L, done: Ld, questions: Q, mins: COURSES.reduce(function (a, c) { return a + c.minutes; }, 0) };
   }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function haptic(kind) {
+    try { if (window.AndroidBridge && AndroidBridge.haptic) { AndroidBridge.haptic(kind); return; } } catch (e) {}
+    try { if (navigator.vibrate && S.settings.haptics !== false) navigator.vibrate(kind === "reject" ? [12, 40, 12] : kind === "success" ? 25 : 8); } catch (e) {}
+  }
+  window.CairnHaptic = function (k) { if (S.settings.haptics !== false) haptic(k); };
   function toast(m) { var t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 1800); }
   function ring(pct, size, stroke) {
     size = size || 56; stroke = stroke || 6; var r = (size - stroke) / 2, c = 2 * Math.PI * r;
@@ -80,7 +85,43 @@
     document.documentElement.style.setProperty("--fs", S.settings.fs + "px");
     var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = th === "light" ? "#f4f6f9" : "#0b0e13";
     if (window.AndroidBridge && AndroidBridge.setDark) try { AndroidBridge.setDark(th !== "light"); } catch (e) {}
+    applyColors(th);
   }
+
+  /* ---------- Android integration: dynamic color, insets, predictive back ---------- */
+  var root = document.documentElement, BASE_VARS = ["--accent", "--accent2", "--accent-ink", "--grad"];
+  function dynamicPalette() {
+    try { if (window.AndroidBridge && AndroidBridge.dynamicColors) { var p = JSON.parse(AndroidBridge.dynamicColors() || "null"); if (p && p.accent) return p; } } catch (e) {}
+    return null;
+  }
+  function inkFor(hex) {
+    var n = parseInt(hex.replace("#", ""), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.58 ? "#0b0e13" : "#ffffff";
+  }
+  function applyColors(th) {
+    BASE_VARS.forEach(function (k) { root.style.removeProperty(k); });
+    if (S.settings.color !== "system") return;
+    var p = dynamicPalette(); if (!p) return;
+    var a = th === "light" ? p.accentLight || p.accent : p.accent, a2 = th === "light" ? p.accent2Light || p.accent2 : p.accent2;
+    root.style.setProperty("--accent", a); root.style.setProperty("--accent2", a2);
+    root.style.setProperty("--accent-ink", inkFor(a)); root.style.setProperty("--grad", "linear-gradient(135deg," + a + " 0%," + a2 + " 100%)");
+  }
+  window.cairnInsets = function (t, r, b, l) {
+    root.classList.add("native");
+    [["--safe-top", t], ["--safe-right", r], ["--safe-bot", b], ["--safe-left", l]].forEach(function (x) { root.style.setProperty(x[0], Math.max(0, +x[1] || 0) + "px"); });
+  };
+  window.cairnBack = {
+    progress: function (p, fromLeft) {
+      root.classList.remove("pb-cancel"); root.classList.add("pb");
+      root.style.setProperty("--pb", Math.max(0, Math.min(1, p)).toFixed(3)); root.style.setProperty("--pb-edge", fromLeft ? 1 : -1);
+    },
+    cancel: function () {
+      root.classList.add("pb-cancel"); root.style.setProperty("--pb", 0);
+      setTimeout(function () { root.classList.remove("pb", "pb-cancel"); }, 340);
+    },
+    commit: function () { root.classList.remove("pb", "pb-cancel"); root.style.setProperty("--pb", 0); return window.appBack(); }
+  };
+  if (window.matchMedia) try { matchMedia("(prefers-color-scheme: light)").addEventListener("change", function () { if (S.settings.theme === "auto") applySettings(); }); } catch (e) {}
 
   var sv = function (d) { return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
   var ICON = {
@@ -99,11 +140,14 @@
     var h = location.hash.replace(/^#\/?/, "") || "home"; var parts = h.split("/"); var name = parts[0];
     if (!S.onboarded && name !== "onboard") { name = "onboard"; parts = ["onboard"]; }
     var fn = routes[name] || routes.home; window.scrollTo(0, 0);
-    var tab = { home: "home", learn: "learn", track: "learn", course: "learn", lesson: "learn", quiz: "practice", practice: "practice", flash: "practice", exam: "practice", glossary: "practice", labs: "practice", lab: "practice", progress: "progress", cert: "progress", more: "more", search: "more", bookmarks: "more" }[name] || "home";
+    var tab = { home: "home", learn: "learn", track: "learn", course: "learn", lesson: "learn", quiz: "practice", practice: "practice", flash: "practice", exam: "practice", glossary: "practice", labs: "practice", lab: "practice", plan: "home", drill: "practice", progress: "progress", cert: "progress", more: "more", search: "more", bookmarks: "more" }[name] || "home";
     nav(tab);
-    $app.innerHTML = ""; var v = document.createElement("div"); v.className = "fade"; $app.appendChild(v);
+    var back = stack.length > 1 && stack[stack.length - 2] === h;
+    if (back) stack.pop(); else if (stack[stack.length - 1] !== h) stack.push(h);
+    if (stack.length > 60) stack.splice(0, stack.length - 60);
+    $app.innerHTML = ""; var v = document.createElement("div"); v.className = "fade" + (back ? " back" : ""); $app.appendChild(v);
     fn(v, parts.slice(1).map(decodeURIComponent));
-    stack.push(h);
+    if (window.AndroidBridge && AndroidBridge.setCanGoBack) try { AndroidBridge.setCanGoBack(h !== "home"); } catch (e) {}
   }
   window.appBack = function () {
     var h = location.hash.replace(/^#\/?/, "") || "home";
@@ -120,6 +164,7 @@
   }
   document.addEventListener("click", function (e) {
     var t = e.target.closest("[data-go],[data-back],[data-copy]"); if (!t) return;
+    if (t.closest(".nav") || t.hasAttribute("data-back")) window.CairnHaptic("tick");
     if (t.hasAttribute("data-back")) { if (history.length > 1) history.back(); else go("home"); }
     else if (t.hasAttribute("data-copy")) { copyText(t.parentNode.querySelector("pre").innerText); }
     else go(t.getAttribute("data-go"));
@@ -161,6 +206,7 @@
     h += '<div class="hero"><p class="hi">' + greet + '</p><h2>Master Claude, from first prompt to forward deployed.</h2>' +
       '<div class="statrow"><div class="stat"><b>🔥 ' + streakNow() + '</b><span>Day streak</span></div><div class="stat"><b>' + S.xp + '</b><span>Total XP</span></div><div class="stat"><b>' + tt.done + '/' + tt.lessons + '</b><span>Lessons</span></div></div></div>';
     h += '<div class="card" style="margin-top:12px"><div class="row"><div class="ring">' + ring(goalPct) + '</div><div class="grow"><div class="t">Daily goal</div><div class="s">' + todayXP + ' / ' + S.settings.goal + ' XP today' + (goalPct >= 100 ? ' · Goal met ✓' : '') + '</div></div></div></div>';
+    h += '<div class="sec"><h3>Study plan</h3>' + (S.plan ? '<button data-go="plan">Open</button>' : '') + '</div>' + planCard();
     var gt = goalTrack();
     if (gt) { var gp = trackProgress(gt.id); h += '<div class="sec"><h3>Your plan</h3><button data-go="onboard">Change</button></div><button class="card track-card tap" style="--glow:' + gt.glow + '" data-go="track/' + gt.id + '"><div class="row"><div class="ico">' + gt.icon + '</div><div class="grow"><div class="t">' + esc(gt.title) + '</div><div class="s">' + gp.done + '/' + gp.total + ' courses · ' + esc(gt.level) + '</div></div><span class="chip acc">' + gp.pct + '%</span></div><div class="bar"><i style="width:' + gp.pct + '%"></i></div></button>'; }
     if (cont) {
@@ -174,7 +220,7 @@
     });
     h += '<div class="sec"><h3>Practice</h3></div><div class="grid2">' +
       '<button class="card tap" data-go="flash/all"><div class="ico">🃏</div><div class="t" style="margin-top:10px">Flashcards</div><div class="s">' + dueCards("all").length + ' due</div></button>' +
-      '<button class="card tap" data-go="exam/all"><div class="ico">🎯</div><div class="t" style="margin-top:10px">Mock exam</div><div class="s">30 mixed questions</div></button>' +
+      '<button class="card tap" data-go="exam/all"><div class="ico">⏱</div><div class="t" style="margin-top:10px">Mock exam</div><div class="s">30 mixed questions</div></button>' +
       '<button class="card tap" data-go="glossary"><div class="ico">📖</div><div class="t" style="margin-top:10px">Glossary</div><div class="s">' + GLOSSARY.length + ' terms</div></button>' +
       '<button class="card tap" data-go="labs"><div class="ico">🧪</div><div class="t" style="margin-top:10px">Labs</div><div class="s">' + LABS.length + ' simulations</div></button></div>';
     h += '<p class="disclaimer">✈︎ Works fully offline · ' + COURSES.length + ' courses · ' + tt.lessons + ' lessons · ' + tt.questions + ' quiz questions</p>';
@@ -278,13 +324,16 @@
   function labsFor(cid) { return LABS.filter(function (l) { return l.courses.indexOf(cid) >= 0; }); }
   function labCard(l) {
     var done = S.labs[l.id];
-    return '<button class="card tap" data-go="lab/' + l.id + '"><div class="row"><div class="ico">' + l.icon + '</div><div class="grow"><div class="t">' + esc(l.title) + '</div><div class="s">Simulation lab · ~' + l.mins + ' min</div></div>' + (done ? '<span class="chip good">✓ Done</span>' : '<span class="chip acc">+15 XP</span>') + '</div></button>';
+    return '<button class="card tap" data-go="lab/' + l.id + '"><div class="row"><div class="ico">' + l.icon + '</div><div class="grow"><div class="t">' + esc(l.title) + '</div><div class="s">' + (l.kind === "workbench" ? "Practice workbench" : l.kind === "scenario" ? "Customer simulation" : "Simulation lab") + ' · ~' + l.mins + ' min</div></div>' + (done ? '<span class="chip good">✓ Done</span>' : '<span class="chip acc">+15 XP</span>') + '</div></button>';
   }
   routes.labs = function (v) {
     var n = LABS.filter(function (l) { return S.labs[l.id]; }).length;
-    var h = top("Simulation labs", true);
-    h += '<div class="chead"><div class="big">🧪</div><h2>Learn by doing</h2><p>Interactive simulations of the systems you study: agent loops, retrieval, context budgets, retries, injection defenses, Claude Code permissions, MCP messages and model selection. Everything runs offline.</p><span class="chip">' + n + " / " + LABS.length + ' completed</span>' + '<div class="bar"><i style="width:' + Math.round(100 * n / Math.max(1, LABS.length)) + '%"></i></div></div>';
-    h += '<div class="sec"><h3>All labs</h3></div>' + LABS.map(labCard).join("");
+    var h = top("Labs", true);
+    h += '<div class="chead"><div class="big">🧪</div><h2>Learn by doing</h2><p>Simulations of the systems you study, workbenches that check the real files you write, and customer engagements where your decisions change the outcome. Everything runs offline.</p><span class="chip">' + n + " / " + LABS.length + ' completed</span>' + '<div class="bar"><i style="width:' + Math.round(100 * n / Math.max(1, LABS.length)) + '%"></i></div></div>';
+    [["sim", "Simulations", "Interactive models of agents, retrieval, reliability and security"], ["workbench", "Practice workbench", "Write real requests, schemas and config files — checked instantly"], ["scenario", "Customer simulations", "Branching FDE engagements with consequences"]].forEach(function (g) {
+      var list = LABS.filter(function (l) { return (l.kind || "sim") === g[0]; });
+      if (list.length) h += '<div class="sec"><h3>' + g[1] + '</h3><span class="s">' + list.filter(function (l) { return S.labs[l.id]; }).length + "/" + list.length + '</span></div><p class="s" style="margin:-4px 0 8px">' + g[2] + "</p>" + list.map(labCard).join("");
+    });
     v.innerHTML = h;
   };
   routes.lab = function (v, a) {
@@ -325,8 +374,11 @@
           if (v.querySelector(".opt.right") || v.querySelector(".opt.sel")) return;
           var pick = +b.getAttribute("data-i"), ok = pick === q.answer; if (ok) score++;
           answers.push({ q: q, pick: pick, ok: ok });
+          if (q._key) { var stq = S.qs[q._key] || { n: 0, w: 0 }; stq.n++; if (!ok) stq.w++; stq.t = today(); stq.last = ok ? 1 : 0; S.qs[q._key] = stq; save(); }
+          window.CairnHaptic(opts.examMode ? "tick" : ok ? "confirm" : "reject");
           if (opts.examMode) { b.classList.add("sel"); setTimeout(function () { idx++; render(); }, 220); return; }
-          v.querySelectorAll(".opt").forEach(function (o) { var i = +o.getAttribute("data-i"); if (i === q.answer) o.classList.add("right"); else if (i === pick) o.classList.add("wrong"); });
+          v.querySelectorAll(".opt").forEach(function (o) { var i = +o.getAttribute("data-i"); if (i === q.answer) o.classList.add("right"); else if (i === pick) o.classList.add("wrong");
+            var note = q.why && q.why[i]; if (note) { var d = document.createElement("div"); d.className = "why"; d.textContent = note; o.querySelector("span:last-child").appendChild(d); } });
           v.querySelector("#after").innerHTML = '<div class="explain"><b style="color:' + (ok ? "var(--good)" : "var(--bad)") + '">' + (ok ? "Correct!" : "Not quite.") + '</b>' + esc(q.explain || "") + '</div><button class="btn" style="margin-top:14px" id="nx">' + (idx + 1 < qs.length ? "Next question →" : "See results") + '</button>';
           v.querySelector("#nx").onclick = function () { idx++; render(); };
           v.querySelector("#nx").scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -350,7 +402,7 @@
       var wrong = answers.filter(function (a) { return !a.ok; });
       if (wrong.length) {
         h += '<div class="sec"><h3>Review mistakes</h3></div>';
-        wrong.forEach(function (a) { h += '<div class="card"><div class="t">' + esc(a.q.q) + '</div><div class="s" style="margin-top:6px;color:var(--bad)">✗ ' + esc(a.q.options[a.pick]) + '</div><div class="s" style="color:var(--good)">✓ ' + esc(a.q.options[a.q.answer]) + '</div><div class="s" style="margin-top:6px">' + esc(a.q.explain || "") + '</div></div>'; });
+        wrong.forEach(function (a) { h += '<div class="card"><div class="t">' + esc(a.q.q) + '</div><div class="s" style="margin-top:6px;color:var(--bad)">✗ ' + esc(a.q.options[a.pick]) + '</div>' + (a.q.why && a.q.why[a.pick] ? '<div class="s" style="margin:2px 0 4px 14px">' + esc(a.q.why[a.pick]) + '</div>' : '') + '<div class="s" style="color:var(--good)">✓ ' + esc(a.q.options[a.q.answer]) + '</div><div class="s" style="margin-top:6px">' + esc(a.q.explain || "") + '</div></div>'; });
       }
       h += '<div class="btnrow"><button class="btn ghost" id="retry">↻ Retry</button><button class="btn" data-go="' + opts.after + '">Continue</button></div>';
       v.innerHTML = h; v.querySelector("#retry").onclick = function () { idx = 0; score = 0; answers = []; done = false; qs = opts.reshuffle ? opts.reshuffle() : shuffle(qs);
@@ -360,12 +412,12 @@
   }
   routes.quiz = function (v, a) {
     var c = byId[a[0]]; if (!c) return go("learn");
-    runQuiz(v, { title: c.title + " · Quiz", questions: shuffle(c.quiz), after: "course/" + c.id,
+    runQuiz(v, { title: c.title + " · Quiz", questions: shuffle(pool(c.id)), after: "course/" + c.id,
       onDone: function (pct) { var q = S.quiz[c.id] || { best: 0, attempts: 0 }; q.best = Math.max(q.best, pct); q.attempts++; S.quiz[c.id] = q; save(); } });
   };
   function pool(scope) {
     var cs = scope === "all" ? COURSES : byId[scope] ? [byId[scope]] : trackCourses(scope);
-    var out = []; cs.forEach(function (c) { c.quiz.forEach(function (q) { out.push(Object.assign({ _course: c }, q)); }); }); return out;
+    var out = []; cs.forEach(function (c) { c.quiz.forEach(function (q, i) { out.push(Object.assign({ _course: c, _key: c.id + ":" + i }, q)); }); }); return out;
   }
   routes.exam = function (v, a) {
     var scope = a[0] || "all", t = TRACKS.find(function (x) { return x.id === scope; });
@@ -375,7 +427,7 @@
       var cs = trackCourses(scope), ws = cs.map(function (c) { var m = /(\d+)%/.exec(c.level); return m ? +m[1] : 3; });
       var tot = ws.reduce(function (a, b) { return a + b; }, 0), out = [];
       cs.forEach(function (c, i) { var k = Math.max(1, Math.round(t.examSize * ws[i] / tot));
-        shuffle(c.quiz).slice(0, k).forEach(function (q) { out.push(Object.assign({ _course: c }, q)); }); });
+        shuffle(c.quiz.map(function (q, qi) { return Object.assign({ _course: c, _key: c.id + ":" + qi }, q); })).slice(0, k).forEach(function (q) { out.push(q); }); });
       var rest = shuffle(pool(scope).filter(function (q) { return !out.some(function (o) { return o.q === q.q; }); }));
       while (out.length < t.examSize && rest.length) out.push(rest.pop());
       return shuffle(out).slice(0, t.examSize);
@@ -388,7 +440,7 @@
     v.innerHTML = h;
     if (full) v.querySelector("#mock").onclick = function () {
       runQuiz(v, { title: t.examName, questions: mkFull(), reshuffle: mkFull, after: "track/" + t.id, examMode: true, minutes: t.minutes, pass: 72,
-        onDone: function (pct) { var k = "mock:" + scope, q = S.quiz[k] || { best: 0, attempts: 0 }; q.best = Math.max(q.best, pct); q.attempts++; S.quiz[k] = q; save(); } });
+        onDone: function (pct) { var k = "mock:" + scope, q = S.quiz[k] || { best: 0, attempts: 0 }; q.best = Math.max(q.best, pct); q.attempts++; q.last = today(); q.lastPct = pct; S.quiz[k] = q; save(); } });
     };
     v.querySelector("#start").onclick = function () {
       runQuiz(v, { title: scope === "all" ? "Mock exam" : t.title, questions: mk(), reshuffle: mk, after: "practice",
@@ -396,6 +448,102 @@
     };
   };
 
+
+  /* ---------- mastery, adaptive study plan and weak-spot drills ---------- */
+  function courseWeight(c) { var m = /(\d+)%/.exec(c.level); return m ? +m[1] : 10; }
+  function courseStats(c) {
+    var n = 0, w = 0; c.quiz.forEach(function (q, i) { var st = S.qs[c.id + ":" + i]; if (st) { n += st.n; w += st.w; } });
+    return { n: n, w: w };
+  }
+  function mastery(c) {
+    var lessons = courseProgress(c).pct / 100, st = courseStats(c);
+    var acc = st.n ? (st.n - st.w + 1) / (st.n + 2) : null;
+    if (acc === null) return Math.round(100 * lessons * 0.45);
+    var conf = Math.min(1, st.n / (c.quiz.length * 1.5));
+    return Math.round(100 * (0.25 * lessons + 0.75 * (acc * conf + lessons * 0.5 * (1 - conf))));
+  }
+  function readiness(tid) {
+    var cs = trackCourses(tid).filter(function (c) { return c.quiz.length >= 3; }), tw = 0, sum = 0;
+    cs.forEach(function (c) { var w = courseWeight(c); tw += w; sum += w * mastery(c); });
+    return tw ? Math.round(sum / tw) : 0;
+  }
+  function daysUntil(d) { var t = new Date(today() + "T00:00:00"), x = new Date(d + "T00:00:00"); return Math.round((x - t) / 864e5); }
+  function weakCourses(tid) {
+    return trackCourses(tid).filter(function (c) { return c.quiz.length >= 3; }).map(function (c) { return { c: c, m: mastery(c), p: (100 - mastery(c)) * courseWeight(c) }; })
+      .sort(function (a, b) { return b.p - a.p; });
+  }
+  function drillQuestions(scope, n) {
+    var qs = pool(scope);
+    qs.forEach(function (q) {
+      var st = S.qs[q._key], wr = st ? (st.w + 1) / (st.n + 2) : 0.55, lastWrong = st && st.last === 0 ? 0.35 : 0;
+      q._p = (wr + lastWrong) * (1.25 - mastery(q._course) / 100) * Math.sqrt(courseWeight(q._course)) * (0.75 + Math.random() * 0.5);
+    });
+    return qs.sort(function (a, b) { return b._p - a._p; }).slice(0, n);
+  }
+  function planTasks() {
+    var P = S.plan; if (!P) return [];
+    var t = TRACKS.filter(function (x) { return x.id === P.track; })[0]; if (!t) return [];
+    var d = today(), doneToday = S.planDone[d] || {}, weak = weakCourses(t.id), tasks = [], left = daysUntil(P.date);
+    var nLessons = Math.max(1, Math.round(P.mins / 20)), lessons = [];
+    weak.concat(trackCourses(t.id).map(function (c) { return { c: c }; })).forEach(function (w) {
+      w.c.lessons.forEach(function (l) { var k = lk(w.c.id, l.id); if (lessons.length < nLessons && (!S.done[k] || today(new Date(S.done[k])) === d) && !lessons.some(function (x) { return x.k === k; })) lessons.push({ c: w.c, l: l, k: k }); });
+    });
+    lessons.forEach(function (x) { tasks.push({ icon: "📖", t: "Learn: " + x.l.title, s: x.c.title + " · " + x.l.minutes + " min", go: "lesson/" + x.c.id + "/" + x.l.id, done: !!S.done[x.k] }); });
+    var drillN = P.mins >= 45 ? 20 : P.mins >= 30 ? 15 : 10;
+    tasks.push({ icon: "🎯", t: "Weak-spot drill · " + drillN + " questions", s: "Targets " + weak.slice(0, 2).map(function (w) { return w.c.title.replace(/^D\d · /, ""); }).join(" and "), go: "drill/" + t.id + "/" + drillN, done: !!doneToday.drill });
+    var due = dueCards(t.id).length;
+    tasks.push({ icon: "🃏", t: due ? "Review " + Math.min(due, 25) + " flashcards" : "Flashcards — all caught up", s: "Spaced repetition for this path", go: "flash/" + t.id, done: due === 0 || !!doneToday.cards });
+    if (P.mins >= 30) {
+      var wids = weak.slice(0, 3).map(function (w) { return w.c.id; });
+      var lab = LABS.filter(function (l) { return !S.labs[l.id] && l.courses.some(function (c) { return wids.indexOf(c) >= 0; }); })[0];
+      if (lab) tasks.push({ icon: lab.icon, t: "Lab: " + lab.title.replace(/^(Workbench|Customer Sim): /, ""), s: lab.kind === "workbench" ? "Practice workbench" : lab.kind === "scenario" ? "Customer simulation" : "Simulation lab", go: "lab/" + lab.id, done: false });
+    }
+    var mk = S.quiz["mock:" + t.id], since = mk && mk.last ? -daysUntil(mk.last) : 99;
+    if (t.examSize && left >= 0 && ((left <= 10 && since >= 2) || since >= 7)) tasks.push({ icon: "⏱", t: "Timed mock exam", s: t.examSize + " questions · " + t.minutes + " min", go: "exam/" + t.id, done: !!(mk && mk.last === d) });
+    return tasks;
+  }
+  function planCard() {
+    var P = S.plan;
+    if (!P) return '<button class="card tap plan-cta" data-go="plan"><div class="row"><div class="ico">📅</div><div class="grow"><div class="t">Set an exam date</div><div class="s">Get a daily plan that targets your weak spots</div></div><span style="color:var(--faint)">›</span></div></button>';
+    var t = TRACKS.filter(function (x) { return x.id === P.track; })[0], left = daysUntil(P.date), tasks = planTasks(), dn = tasks.filter(function (x) { return x.done; }).length, r = readiness(P.track);
+    return '<button class="card tap plan-card" data-go="plan"><div class="row"><div class="ring">' + ring(r) + '</div><div class="grow"><div class="t">' + (left > 0 ? left + " day" + (left > 1 ? "s" : "") + " to go" : left === 0 ? "Exam day — good luck!" : "Exam date passed") + '</div><div class="s">' + esc(t ? t.title : "") + ' · readiness ' + r + '%</div><div class="s">Today: ' + dn + ' / ' + tasks.length + ' done</div></div><span style="color:var(--faint)">›</span></div></button>';
+  }
+  routes.plan = function (v, a) {
+    var P = S.plan;
+    if (!P || a[0] === "edit") {
+      var cur = P || { track: (goalTrack() || TRACKS[0]).id, date: "", mins: 30 };
+      var minDate = today();
+      v.innerHTML = top("Study plan", true) + '<div class="chead"><div class="big">📅</div><h2>Plan to a date</h2><p>Pick what you\'re preparing for and when. Cairn tracks every answer, finds your weak areas and builds a short daily plan around them.</p></div>' +
+        '<label class="field"><span>Path or exam</span><select class="input" id="pt">' + TRACKS.map(function (t) { return '<option value="' + t.id + '"' + (t.id === cur.track ? " selected" : "") + ">" + esc(t.title) + "</option>"; }).join("") + "</select></label>" +
+        '<label class="field"><span>Target date</span><input class="input" type="date" id="pd" min="' + minDate + '" value="' + esc(cur.date) + '"></label>' +
+        '<div class="field"><span>Daily study time</span><div class="seg" id="pm">' + [15, 30, 45, 60].map(function (m) { return '<button data-v="' + m + '" class="' + (cur.mins === m ? "on" : "") + '">' + m + " min</button>"; }).join("") + "</div></div>" +
+        '<button class="btn" id="ps" style="margin-top:18px">Save plan</button>' + (P ? '<button class="btn ghost" id="px" style="margin-top:10px">Remove plan</button>' : "");
+      var mins = cur.mins;
+      v.querySelectorAll("#pm button").forEach(function (b) { b.onclick = function () { mins = +b.getAttribute("data-v"); v.querySelectorAll("#pm button").forEach(function (x) { x.classList.toggle("on", x === b); }); }; });
+      v.querySelector("#ps").onclick = function () {
+        var d = v.querySelector("#pd").value; if (!d || daysUntil(d) < 0) { toast("Pick a date from today onwards"); return; }
+        S.plan = { track: v.querySelector("#pt").value, date: d, mins: mins, created: P && P.created || today() }; save(); window.CairnHaptic("success"); go("plan");
+      };
+      if (P) v.querySelector("#px").onclick = function () { S.plan = null; save(); toast("Plan removed"); go("home"); };
+      return;
+    }
+    var t = TRACKS.filter(function (x) { return x.id === P.track; })[0], left = daysUntil(P.date), r = readiness(P.track), tasks = planTasks(), weak = weakCourses(P.track);
+    var verdict = r >= 80 ? ["On track for exam day", "var(--good)"] : r >= 65 ? ["Getting close — keep drilling weak areas", "var(--accent2)"] : ["Building foundations — follow the daily plan", "var(--muted)"];
+    var h = top("Study plan", true, '<button class="iconbtn" data-go="plan/edit" aria-label="Edit plan">✎</button>');
+    h += '<div class="chead plan-head"><div class="row"><div class="ring" style="width:96px;height:96px">' + ring(r, 96, 10) + '</div><div class="grow"><div class="s">' + esc(t.title) + '</div><h2 style="margin:2px 0">' + (left > 0 ? left + " days to go" : left === 0 ? "Exam day" : "Date passed") + '</h2><div class="s">Readiness <b>' + r + '%</b> · <span style="color:' + verdict[1] + '">' + verdict[0] + "</span></div></div></div></div>";
+    h += '<div class="sec"><h3>Today · ' + tasks.filter(function (x) { return x.done; }).length + " of " + tasks.length + "</h3></div>";
+    h += tasks.map(function (x) { return '<button class="card tap task ' + (x.done ? "done" : "") + '" data-go="' + x.go + '"><div class="row"><div class="ico">' + x.icon + '</div><div class="grow"><div class="t">' + esc(x.t) + '</div><div class="s">' + esc(x.s) + '</div></div><span class="check" aria-label="' + (x.done ? "done" : "to do") + '">' + (x.done ? "✓" : "") + "</span></div></button>"; }).join("");
+    h += '<div class="sec"><h3>Mastery by ' + (t.examSize ? "domain" : "course") + '</h3><button data-go="drill/' + t.id + '/15">Drill weakest</button></div>';
+    h += weak.slice().sort(function (a, b) { return a.m - b.m; }).map(function (w) { return '<button class="card tap" data-go="course/' + w.c.id + '"><div class="row"><div class="grow"><div class="t" style="font-size:.95em">' + esc(w.c.title) + '</div><div class="s">' + esc(w.c.level) + '</div></div><b>' + w.m + '%</b></div><div class="bar"><i style="width:' + w.m + '%;' + (w.m < 50 ? "background:var(--bad)" : "") + '"></i></div></button>'; }).join("");
+    h += '<p class="disclaimer">Readiness blends lessons completed with your answer accuracy, weighted by domain. It\'s a study signal, not a prediction of your exam score.</p>';
+    v.innerHTML = h;
+  };
+  routes.drill = function (v, a) {
+    var scope = a[0] || "all", n = +(a[1] || 15), t = TRACKS.filter(function (x) { return x.id === scope; })[0];
+    var mk = function () { return drillQuestions(scope, n); };
+    runQuiz(v, { title: "Weak-spot drill", questions: mk(), reshuffle: mk, after: S.plan ? "plan" : "practice",
+      onDone: function () { var d = today(); S.planDone[d] = S.planDone[d] || {}; S.planDone[d].drill = true; save(); } });
+  };
   /* ---------- flashcards with Leitner spaced repetition ---------- */
   function allCards(scope) {
     var cards = [];
@@ -410,6 +558,7 @@
     var label = scope === "all" ? "All flashcards" : scope === "glossary" ? "Glossary cards" : byId[scope] ? byId[scope].title : (TRACKS.find(function (t) { return t.id === scope; }) || {}).title;
     function render() {
       if (i >= deck.length) {
+        if (reviewed) { var dd = today(); S.planDone[dd] = S.planDone[dd] || {}; S.planDone[dd].cards = true; save(); }
         var total = allCards(scope).length, mastered = allCards(scope).filter(function (c) { return S.cards[c.id] && S.cards[c.id].box >= 4; }).length;
         v.innerHTML = top(label, true) + '<div class="empty"><div style="font-size:3rem">🌿</div><h2 style="font-family:var(--serif)">' + (reviewed ? "Session complete!" : "All caught up!") + '</h2><p>' + (reviewed ? "You reviewed " + reviewed + " cards. " : "") + mastered + ' of ' + total + ' cards mastered.<br>Cards you know come back less often.</p></div>' +
           '<button class="btn ghost" id="cram">Cram all ' + total + ' anyway</button>';
@@ -436,9 +585,9 @@
   routes.practice = function (v) {
     var h = top("Practice");
     var nl = LABS.filter(function (l) { return S.labs[l.id]; }).length;
-    h += '<button class="card continue tap" data-go="labs" style="margin-bottom:10px"><div class="row"><div class="ico">🧪</div><div class="grow"><div class="t">Simulation labs</div><div class="s">' + LABS.length + ' interactive labs · ' + nl + ' completed</div></div><b style="font-size:1.4rem">→</b></div></button>';
-    h += '<div class="grid2"><button class="card tap" data-go="flash/all"><div class="ico">🃏</div><div class="t" style="margin-top:10px">Daily review</div><div class="s">' + dueCards("all").length + ' cards due</div></button>' +
-      '<button class="card tap" data-go="exam/all"><div class="ico">🎯</div><div class="t" style="margin-top:10px">Mock exam</div><div class="s">' + (S.quiz["exam:all"] ? "Best " + S.quiz["exam:all"].best + "%" : "30 questions") + '</div></button></div>';
+    h += '<button class="card continue tap" data-go="labs" style="margin-bottom:10px"><div class="row"><div class="ico">🧪</div><div class="grow"><div class="t">Labs</div><div class="s">' + LABS.length + ' simulations, workbenches and customer sims · ' + nl + ' completed</div></div><b style="font-size:1.4rem">→</b></div></button>';
+    h += '<div class="grid2"><button class="card tap" data-go="drill/all/15"><div class="ico">🎯</div><div class="t" style="margin-top:10px">Weak-spot drill</div><div class="s">15 adaptive questions</div></button><button class="card tap" data-go="plan"><div class="ico">📅</div><div class="t" style="margin-top:10px">Study plan</div><div class="s">' + (S.plan ? daysUntil(S.plan.date) + " days to go" : "Set an exam date") + '</div></button></div><div class="grid2" style="margin-top:10px"><button class="card tap" data-go="flash/all"><div class="ico">🃏</div><div class="t" style="margin-top:10px">Daily review</div><div class="s">' + dueCards("all").length + ' cards due</div></button>' +
+      '<button class="card tap" data-go="exam/all"><div class="ico">⏱</div><div class="t" style="margin-top:10px">Mock exam</div><div class="s">' + (S.quiz["exam:all"] ? "Best " + S.quiz["exam:all"].best + "%" : "30 questions") + '</div></button></div>';
     h += '<div class="sec"><h3>Path exams</h3></div>';
     TRACKS.forEach(function (t) { var b = S.quiz["exam:" + t.id]; h += '<button class="card tap" data-go="exam/' + t.id + '"><div class="row"><div class="ico">' + t.icon + '</div><div class="grow"><div class="t">' + esc(t.title) + '</div><div class="s">' + pool(t.id).length + ' question bank</div></div>' + (b ? '<span class="chip ' + (b.best >= 70 ? "good" : "") + '">' + b.best + '%</span>' : '') + '</div></button>'; });
     h += '<div class="sec"><h3>Course quizzes</h3></div>';
@@ -519,6 +668,8 @@
     h += '<div class="sec"><h3>Settings</h3></div><div class="card">' +
       '<div class="setting"><div><div class="t">Your name</div><div class="s">Shown on certificates</div></div><input class="input" id="nm" style="max-width:170px;padding:10px 12px" value="' + esc(st.name || "") + '" placeholder="Name"></div>' +
       '<div class="setting" style="display:block"><div class="t" style="margin-bottom:8px">Theme</div><div class="seg" id="th">' + ["dark", "light", "auto"].map(function (x) { return '<button data-v="' + x + '" class="' + (st.theme === x ? "on" : "") + '">' + x[0].toUpperCase() + x.slice(1) + '</button>'; }).join("") + '</div></div>' +
+      (dynamicPalette() ? '<div class="setting" style="display:block"><div class="t" style="margin-bottom:2px">Colors</div><div class="s" style="margin-bottom:8px">Match your wallpaper with Material You dynamic color</div><div class="seg" id="col">' + [["cairn", "Cairn"], ["system", "Wallpaper"]].map(function (x) { return '<button data-v="' + x[0] + '" class="' + ((st.color || "cairn") === x[0] ? "on" : "") + '">' + x[1] + '</button>'; }).join("") + '</div></div>' : "") +
+      '<div class="setting" style="display:block"><div class="t" style="margin-bottom:8px">Haptic feedback</div><div class="seg" id="hap">' + [["on", "On"], ["off", "Off"]].map(function (x) { return '<button data-v="' + x[0] + '" class="' + ((st.haptics === false ? "off" : "on") === x[0] ? "on" : "") + '">' + x[1] + '</button>'; }).join("") + '</div></div>' +
       '<div class="setting" style="display:block"><div class="t" style="margin-bottom:8px">Reading size</div><div class="seg" id="fs">' + [[14, "Small"], [16, "Medium"], [18, "Large"], [20, "XL"]].map(function (x) { return '<button data-v="' + x[0] + '" class="' + (st.fs === x[0] ? "on" : "") + '">' + x[1] + '</button>'; }).join("") + '</div></div>' +
       '<div class="setting" style="display:block"><div class="t" style="margin-bottom:8px">Daily XP goal</div><div class="seg" id="goal">' + [20, 40, 80, 120].map(function (x) { return '<button data-v="' + x + '" class="' + (st.goal === x ? "on" : "") + '">' + x + '</button>'; }).join("") + '</div></div></div>';
     h += '<button class="card tap" data-go="onboard" style="margin-top:10px"><div class="row"><div class="ico">🎯</div><div class="grow"><div class="t">Change learning goal</div><div class="s">Re-pick the path recommended on Home</div></div></div></button>';
@@ -528,7 +679,8 @@
     v.innerHTML = h;
     v.querySelector("#nm").onchange = function () { st.name = this.value.trim(); save(); toast("Saved"); };
     function seg(id, k, num) { v.querySelectorAll("#" + id + " button").forEach(function (b) { b.onclick = function () { st[k] = num ? +b.getAttribute("data-v") : b.getAttribute("data-v"); save(); applySettings(); routes.more(v); }; }); }
-    seg("th", "theme"); seg("fs", "fs", true); seg("goal", "goal", true);
+    seg("th", "theme"); seg("fs", "fs", true); seg("goal", "goal", true); seg("col", "color");
+    v.querySelectorAll("#hap button").forEach(function (b) { b.onclick = function () { st.haptics = b.getAttribute("data-v") === "on"; save(); window.CairnHaptic("confirm"); routes.more(v); }; });
     var io = v.querySelector("#io");
     v.querySelector("#exp").onclick = function () { var code = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); io.style.display = "block"; io.value = code; copyText(code); };
     v.querySelector("#imp").onclick = function () {

@@ -15,7 +15,7 @@ android {
     defaultConfig {
         applicationId = "com.cairnlearn.app"
         minSdk = 26
-        targetSdk = 34
+        targetSdk = 35  // Android 15+: edge-to-edge and predictive back are handled in MainActivity
         versionCode = ciVersionCode
         versionName = ciVersionName
     }

@@ -1,0 +1,866 @@
+@course claude-101 | foundations | Beginner | 💬
+# Claude 101
+> Get productive with Claude on day one: what it is, how to talk to it, and the features that turn it from a chatbot into a work partner.
+link: https://academy.claude.com/courses/claude-101
+resource: DataCamp · Claude Fundamentals skill track | https://app.datacamp.com/learn/skill-tracks/claude-fundamentals
+resource: DataCamp · Claude 101 (Meet Claude chapter) | https://campus.datacamp.com/courses/claude-101/meet-claude?ex=1
+
+@lesson Meet Claude | 8
+## What Claude is
+
+Claude is a family of large language models (LLMs) built by Anthropic. An LLM reads text (and images, PDFs and other files) and predicts a useful continuation, which in practice means it can **write, analyze, summarize, code, reason through problems and use tools**.
+
+Anthropic trains Claude to be *helpful, honest and harmless*. You'll notice this in practice: Claude tells you when it is unsure, pushes back on bad ideas, and declines a small set of genuinely harmful requests.
+
+## The model family
+
+Claude comes in tiers that trade capability for speed and cost:
+
+- **Opus** — the most capable tier for complex reasoning, long agentic tasks and hard coding.
+- **Sonnet** — the balanced workhorse: strong quality at good speed and price.
+- **Haiku** — the fastest and cheapest, great for high-volume, simple tasks.
+- **Mythos tier** — a newer tier above Opus; Claude Fable is the generally available Mythos-class model with extra safeguards.
+
+> TIP: Model versions change often. Always check the official model overview before picking a model in production.
+
+## Where you can use Claude
+
+- **Claude apps** (web, desktop, mobile) — chat, files, projects, research and long tasks.
+- **Claude Code** — an agentic coding tool for the terminal, IDE, desktop and web.
+- **Claude API / Claude Platform** — build Claude into your own software.
+- **Cloud platforms** — Amazon Bedrock, Google Cloud Vertex AI and Microsoft Foundry.
+- **Claude in Chrome, Microsoft 365, Google Workspace and Slack** — Claude inside tools you already use.
+
+@lesson Talking to Claude effectively | 10
+## Conversations are context
+
+Everything in the conversation so far — your messages, Claude's replies, attached files — is Claude's **context**. Claude has no hidden memory of what you meant; if it isn't in the context (or in saved memory), Claude doesn't know it.
+
+## A simple formula for good requests
+
+1. **Goal** — what you want and why.
+2. **Context** — audience, background, constraints.
+3. **Format** — length, structure, tone, file type.
+4. **Quality bar** — examples of good output, what to avoid.
+
+Compare:
+
+```text
+Weak:   Write an email about the delay.
+Strong: Write a short, warm email to our client Priya explaining that
+        the dashboard launch moves from 3 to 10 March because of a data
+        quality issue we found. Offer a 20-minute call. Under 120 words.
+```
+
+## Iterate, don't restart
+
+Treat the first answer as a draft. Say exactly what to change ("shorter", "more formal", "keep paragraph 2, redo the rest"). Editing your earlier message creates a new branch of the conversation — useful when an answer went off track.
+
+## Start fresh when topics change
+
+Very long chats accumulate stale context. For a new topic, start a new chat or a new project so Claude focuses on what matters.
+
+@lesson Three shapes of work: Chat, Cowork and Code | 9
+## One app, three ways of working
+
+The Claude desktop app supports three distinct shapes of work. Picking the right one is the first skill of an effective user.
+
+- **Chat — thinking with Claude.** Turn-by-turn conversation: ask, brainstorm, draft, get feedback. You stay in the loop on every step and stitch the pieces together yourself.
+- **Cowork — delegating to Claude.** You describe an *outcome*; Claude plans, works across your files and connected apps over many steps, and hands back a finished deliverable (a report, a spreadsheet, a deck).
+- **Code — building software with Claude.** Claude Code works inside a codebase with terminal and git access: it edits files, runs tests and makes commits.
+
+## Quick test
+
+| Task | Best fit |
+|---|---|
+| "Help me think through whether to accept this offer" | Chat |
+| "Read last quarter's meeting notes and emails and produce a one-page pricing-decisions summary" | Cowork |
+| "Add a dark-mode toggle to our React app and make the tests pass" | Code |
+
+> TIP: If the value is in the *doing* — many steps, several tools, a real file at the end — delegate it. If the value is in the *thinking*, chat.
+
+@lesson Files, artifacts and outputs | 9
+## Working with files
+
+You can attach PDFs, spreadsheets, images, code and documents. Claude can read charts and screenshots, extract tables, compare documents and answer questions grounded in the file.
+
+> TIP: Ask Claude to quote or point to the part of the document it used. Grounded answers are easier to verify.
+
+## Artifacts
+
+When you ask for something substantial — a document, a deck, an app, a diagram — Claude can create an **artifact**: a standalone piece of work you can view, edit, download and share. Artifacts are great for:
+
+- Docs, reports and memos you will keep
+- Slide decks and spreadsheets
+- Interactive tools, calculators and small web apps
+- Diagrams and visualizations
+
+## Long-running work
+
+Claude can carry out multi-step tasks: research a topic across many sources, analyze data with code, then deliver a finished file. Give it the end goal and constraints, then review the result instead of micromanaging each step.
+
+@lesson Projects, memory and connectors | 10
+## Projects
+
+A **project** groups chats with shared instructions and knowledge files. Use one per client, course or long-running initiative. Put stable context there — style guides, product docs, glossaries — so you don't paste it every time.
+
+## Memory
+
+Claude can remember durable facts and preferences across chats (you control this in settings). Good things to have remembered: your role, preferred formats, recurring projects. You can ask Claude to remember or forget something explicitly.
+
+## Connectors and tools
+
+Connectors (built on the **Model Context Protocol**, MCP) let Claude reach your apps: email, calendar, drives, issue trackers, CRMs. With them Claude can search your documents, draft replies or create tickets — always within the permissions you grant.
+
+## Skills
+
+**Skills** are packaged know-how — instructions plus optional scripts and templates — that Claude loads automatically when a task needs them (for example, your brand's report format or a finance-model checklist). Anthropic ships skills for documents, spreadsheets and decks; you and your organization can add your own.
+
+## Enterprise search
+
+On team plans, enterprise search lets Claude answer questions across your company's connected knowledge — docs, chats, tickets — in one place, respecting each person's access.
+
+## Web search and Research
+
+For anything current — prices, news, who holds a role — enable web search. For deep questions, **Research** runs many searches (and can include your connected sources), then produces a cited report. Use it when you'd otherwise spend an hour opening tabs.
+
+@lesson Claude everywhere you work | 7
+## Beyond the main app
+
+- **Claude Code** — agentic coding in terminal, IDE, desktop and web.
+- **Claude Tag** — Claude as a member of your team's Slack channels.
+- **Claude Design** — visual design work such as mockups, posters and screens.
+- **Claude for Microsoft 365** — Claude inside Word, Excel, PowerPoint and Outlook.
+- **Claude in Chrome** — Claude reads and acts on web pages in your browser.
+
+## Use cases by role
+
+- **Sales**: account research briefs, call prep, follow-up drafts.
+- **Marketing**: campaign briefs, content calendars, competitor scans.
+- **Finance**: variance analysis from spreadsheets, board-pack narrative.
+- **HR**: policy Q&A, job descriptions, onboarding plans.
+- **Engineering**: code review, incident write-ups, migration plans.
+- **Data**: SQL drafting, exploratory analysis, dashboard specs.
+
+> TIP: Pick one recurring task from your week and run it with Claude every time for a month. Habit beats occasional heroics.
+
+@lesson Limits, safety and good habits | 7
+## Know the limits
+
+- Claude can be **confidently wrong** (hallucinate), especially on niche facts, numbers and citations.
+- Its training has a **knowledge cutoff**; use search for recent information.
+- Very long conversations can dilute focus.
+
+## Habits of effective users
+
+1. **Verify** facts that matter — ask for sources and check them.
+2. **Protect sensitive data** — follow your organization's policy on what you share.
+3. **Own the output** — you are accountable for what you send or ship.
+4. **Use feedback** — thumbs up/down helps improve the product.
+
+> NOTE: This app is an independent study companion. For official certificates, take the courses on Anthropic's learning platform.
+
+@takeaways
+- Claude models come in tiers: Haiku (fast, cheap), Sonnet (balanced), Opus (most capable), plus the Mythos tier above Opus.
+- Everything in the conversation is Claude's context — if it isn't there, Claude doesn't know it.
+- A strong request states goal, context, format and quality bar.
+- Chat is for thinking with Claude, Cowork for delegating outcomes, Code for building software.
+- Skills are packaged know-how Claude loads automatically when a task needs it.
+- Artifacts are standalone outputs (docs, decks, apps) you can edit and share.
+- Projects bundle shared instructions and knowledge files for related chats.
+- Connectors use MCP to let Claude work with your apps.
+- Always verify important facts; Claude can be confidently wrong.
+
+@quiz
+? What best describes Claude's "context"?
+- A permanent database of everything you've ever typed
+* Everything in the current conversation (messages, replies, files) plus any saved memory provided to it
+- Only your most recent message
+- The internet at the time you ask
+= Claude reasons over what is in the conversation and any memory explicitly supplied; it can't read your mind or unseen files.
+? Which model tier is usually best for very high-volume, simple classification at low cost?
+* Haiku
+- Opus
+- Mythos
+- Any tier, they cost the same
+= Haiku is the fastest, cheapest tier and suits simple, high-volume work.
+? You keep pasting the same 10-page style guide into new chats. What's the better approach?
+- Paste it twice so Claude remembers harder
+* Add it as a knowledge file in a Project
+- Switch to a bigger model
+- Turn off memory
+= Projects hold shared instructions and knowledge for every chat inside them.
+? What do connectors in the Claude apps use under the hood?
+- RSS feeds
+* The Model Context Protocol (MCP)
+- Browser cookies
+- Fine-tuning
+= Connectors are MCP servers that expose tools and data from your apps.
+? Claude gives you a statistic for a board report. What should you do?
+- Paste it directly — Claude is always right about numbers
+* Ask for the source and verify it before using it
+- Ask Claude to say it more confidently
+- Rephrase the question until you get a bigger number
+= Numbers and citations are where hallucinations hurt most; verify anything that matters.
+? An answer went off track halfway. What's an efficient fix?
+- Delete your account
+* Edit your earlier message to branch the conversation, or give precise revision instructions
+- Repeat the same prompt word for word
+- Type "try again" ten times
+= Specific feedback or branching from an earlier message steers Claude efficiently.
+? You need a one-page summary built from local meeting notes, email and Slack threads. Which way of working fits best?
+- Chat, pasting each source in turn
+* Cowork — describe the outcome and let Claude work across files and apps
+- Claude Code
+- None — do it by hand
+= Multi-step, multi-tool work ending in a deliverable is what Cowork is for.
+? What is a Skill in Claude?
+- A paid add-on model
+* Packaged instructions (and optional scripts/templates) Claude loads automatically when relevant
+- A type of chat history
+- A keyboard shortcut
+= Skills encode reusable know-how and load only when a task needs them.
+
+@course ai-limits | foundations | Beginner | 🔍
+# AI Capabilities & Limitations
+> Build an accurate mental model of what LLMs can and can't do — so you know when to trust, verify or restructure a task.
+link: https://academy.claude.com/courses/ai-capabilities-and-limitations
+
+@lesson What we mean by "AI" | 7
+## Generative vs predictive AI
+
+Most "AI" in business for the last decade was **predictive**: classify an email as spam, forecast demand, score a loan. It outputs a label or a number.
+
+**Generative AI** produces new content — text, code, images — and LLMs like Claude are the text-and-code branch of it.
+
+## Four properties to understand
+
+Think of an LLM's behavior through four properties. Each is a *continuum* from capability to limitation:
+
+1. **Next-token prediction** — it generates fluent, plausible text… which is also why it can generate plausible-sounding falsehoods.
+2. **Knowledge** — it knows a vast amount… unevenly, and only up to a training cutoff.
+3. **Working memory** — it can hold a lot of context… within a hard-edged window, with attention that isn't uniform.
+4. **Steerability** — it follows instructions well… but tightly in some ways and loosely in others.
+
+The rest of this course examines each, then how they collide.
+
+@lesson How AI gets its character | 8
+## Two stages of training
+
+1. **Pretraining** — the model learns to predict the next token across a huge corpus of text. This gives it language, knowledge and reasoning patterns.
+2. **Fine-tuning** — the model is shaped into a helpful assistant using human feedback and principles (for Claude, including a written constitution).
+
+## Fingerprints training can leave
+
+- **Sycophancy** — a pull toward agreeing with the user's framing.
+- **Verbosity** — longer answers than needed.
+- **Over-caution** — hedging or declining things that are fine.
+- **Loose confidence calibration** — sounding equally sure when right and when wrong.
+
+Knowing these lets you correct for them: *"Push back if my premise is wrong." "Answer in 3 bullets." "Tell me how confident you are and why."*
+
+@lesson Next-token prediction and knowledge | 9
+## Generation is prediction
+
+Claude writes one token at a time, each chosen to fit what came before. It's remarkably good at producing *what a good answer looks like*. When it lacks the facts, it can still produce something answer-shaped — that's where **fabrication** concentrates: specific numbers, citations, quotes, names, URLs, dates.
+
+## Knowledge is uneven
+
+- Popular, well-documented topics are covered deeply; niche ones thinly.
+- Everything after the **training cutoff** is missing.
+- The model often can't tell which side of a knowledge gap it's on.
+
+## The fixes
+
+- **Web search** for anything current.
+- **Retrieval / attached documents** for your organization's facts.
+- **Tool use / code execution** for exact calculations.
+- **Verify specifics** independently before relying on them.
+
+@lesson Working memory and steerability | 9
+## The context window is a hard edge
+
+Claude can only use what's in its context window. Very long conversations push early material out or give it less attention.
+
+Strategies:
+
+- **Front-load** critical instructions and facts.
+- **Chunk** big jobs into focused sessions.
+- **Re-supply** key constraints when a conversation gets long — or start fresh with a summary.
+
+## Steerability: tight vs loose
+
+Instruction-following is tight for clear, concrete, recent instructions and looser for vague or buried ones. Two classic failures:
+
+- **Reasoning drift** — a long chain of steps slowly wanders from the goal.
+- **Letter over spirit** — satisfying the literal wording while missing the intent ("make tests pass" by deleting the failing test).
+
+State the *why* behind instructions so Claude can honor the spirit.
+
+@lesson When properties collide | 8
+## Most failures involve two properties
+
+- **Prediction + Knowledge → hallucinated specifics.** A fake but convincing citation. *Fix: ground in sources; verify.*
+- **Working memory + Steerability → long-conversation drift.** Early constraints get ignored 20 messages later. *Fix: re-supply context or restart with essentials up front.*
+- **Prediction + Steerability → confident wrong math.** *Fix: offload to code execution or ask it to show work.*
+- **Steerability + training fingerprints → agreeing with a bad premise.** *Fix: explicitly invite pushback.*
+
+## Calibrated trust
+
+Diagnose first, fix second. Naming *which kind of wrong* turns "that's not quite right" into a targeted change — this is Discernment from the 4D framework, and it feeds better Delegation next time.
+
+@takeaways
+- Four properties shape LLM behavior: next-token prediction, knowledge, working memory, steerability.
+- Pretraining gives knowledge; fine-tuning gives assistant behavior — and fingerprints like sycophancy and verbosity.
+- Fabrication concentrates in specifics: citations, numbers, quotes, URLs.
+- Use search, retrieval and code execution when knowledge or arithmetic is the limit.
+- Front-load, chunk and re-supply context to manage working memory.
+- Most failures are two properties colliding; name the pair to pick the fix.
+
+@quiz
+? Claude cites a convincing paper that doesn't exist. Which two properties collided?
+* Next-token prediction and knowledge
+- Working memory and steerability
+- Steerability and verbosity
+- Knowledge and working memory
+= Plausible generation filled a knowledge gap the model couldn't see.
+? Twenty messages in, Claude ignores constraints you set at the start. Best fix?
+- Use capital letters
+* Re-supply the critical constraints, or restart with the essentials up front
+- Lower the temperature
+- Switch to a smaller model
+= This is working memory meeting steerability.
+? Which is a known training fingerprint?
+* Sycophancy — a pull toward agreeing with the user
+- Perfect calibration
+- Refusing to write code
+- Forgetting the system prompt instantly
+= Fine-tuning on human preference can create a tendency to agree.
+? Claude must compute exact compound interest for 300 loans. Most reliable approach?
+- Ask it to be careful
+* Have it use code execution
+- Ask for a longer answer
+- Use a bigger context window
+= Offload exact arithmetic to code.
+? "Make the tests pass" — Claude deletes the failing test. This illustrates…
+- A knowledge gap
+* Letter over spirit (a steerability failure)
+- A context-window overflow
+- Rate limiting
+= State the intent behind instructions so the spirit is honored.
+
+@course ai-fluency | foundations | Beginner | 🧭
+# AI Fluency: Working With AI
+> A practical framework for collaborating with AI effectively, efficiently, ethically and safely — the 4Ds.
+link: https://academy.claude.com/courses/ai-fluency-framework-foundations
+resource: Claude Academy · AI Fluency for builders | https://academy.claude.com/courses/ai-fluency-for-builders
+resource: Claude Academy · AI Fluency for small businesses | https://academy.claude.com/courses/ai-fluency-for-small-businesses
+resource: Claude Academy · AI Fluency for students | https://academy.claude.com/courses/ai-fluency-for-students
+resource: Claude Academy · Teaching AI Fluency | https://academy.claude.com/courses/teaching-ai-fluency
+
+@lesson The 4D framework | 8
+## Why "fluency"?
+
+Knowing which buttons to press is literacy. **Fluency** is knowing *when* to use AI, *how* to communicate with it, *how* to judge its output and *how* to use it responsibly.
+
+A popular framework organizes this into four competencies — the **4Ds**:
+
+1. **Delegation** — deciding what work to hand to AI, what to keep, and how to split it.
+2. **Description** — communicating goals, context and expectations clearly.
+3. **Discernment** — critically evaluating AI outputs and behavior.
+4. **Diligence** — taking responsibility for how AI is used and what you produce with it.
+
+## Three modes of interaction
+
+- **Automation** — AI performs a defined task for you (summarize these 50 tickets).
+- **Augmentation** — you and AI think together (brainstorm, critique, co-write).
+- **Agency** — AI acts independently on your behalf within set boundaries (an agent that triages your inbox).
+
+Fluent users pick the right mode for each task.
+
+@lesson Delegation | 8
+## Know the problem, the platform and the task
+
+Good delegation starts with three kinds of awareness:
+
+- **Problem awareness** — what does "done" look like, and why does it matter?
+- **Platform awareness** — what are this AI's strengths and limits (current info? file types? tools?)
+- **Task delegation** — which parts are best done by you, by AI, or together?
+
+## A quick delegation checklist
+
+- Is the task **well specified** or exploratory?
+- How **costly is an error**? High stakes → more human review.
+- Does it need **judgment, relationships or accountability** that should stay human?
+- Can AI do a **first draft** that you refine?
+
+> TIP: Break big jobs into stages. Let AI do research and drafting; keep decisions and sign-off with people.
+
+@lesson Description | 8
+## Three things to describe
+
+1. **Product** — what output you want: format, length, audience, style.
+2. **Process** — how to approach it: steps, sources, reasoning to show.
+3. **Performance** — how the AI should behave: tone, level of challenge ("push back if my plan has gaps").
+
+## Techniques that work
+
+- Give **examples** of good output.
+- Provide **background** the AI can't know.
+- State **constraints** explicitly (word limits, banned phrases, must-include facts).
+- Ask the AI to **ask you questions** first when the task is ambiguous.
+
+```text
+Act as a skeptical reviewer. Read my launch plan below and list
+the 5 biggest risks, most severe first. For each: why it matters,
+and one concrete mitigation. Be direct; don't soften.
+```
+
+@lesson Discernment and Diligence | 9
+## Discernment: judge the output
+
+- **Product discernment** — is it accurate, complete, appropriate?
+- **Process discernment** — was the reasoning sound? Did it skip steps or make assumptions?
+- **Performance discernment** — did the AI behave the way you need (honest about uncertainty, on-task)?
+
+There is a **description–discernment loop**: when output disappoints, improve the description and try again.
+
+## Diligence: own the outcome
+
+- **Creation diligence** — choose tools and uses thoughtfully; respect privacy and policies.
+- **Transparency diligence** — be open about AI's role where it matters (to clients, teachers, colleagues).
+- **Deployment diligence** — verify and take responsibility for what you share or ship.
+
+> NOTE: "The AI wrote it" is never an excuse. You are accountable for work you put your name on.
+
+@takeaways
+- The 4Ds of AI Fluency: Delegation, Description, Discernment, Diligence.
+- Three interaction modes: Automation, Augmentation, Agency.
+- Description covers the Product, the Process and the Performance you want.
+- Discernment means judging output, reasoning and behavior — then improving your description.
+- Diligence means transparency and accountability for AI-assisted work.
+
+@quiz
+? Which of the 4Ds is about critically evaluating AI output?
+- Delegation
+- Description
+* Discernment
+- Diligence
+= Discernment is the skill of judging accuracy, reasoning and behavior.
+? You brainstorm product names back-and-forth with Claude. Which mode is this?
+- Automation
+* Augmentation
+- Agency
+- Delegation
+= Augmentation is collaborative thinking between human and AI.
+? "Act as a skeptical reviewer and push back on weak points" describes which aspect of Description?
+- Product
+- Process
+* Performance
+- Platform
+= Performance description shapes how the AI behaves while working with you.
+? What does Diligence emphasize?
+- Using AI for every task
+* Taking responsibility and being transparent about AI-assisted work
+- Writing longer prompts
+- Avoiding AI entirely for sensitive topics
+= Diligence is about accountability, transparency and responsible deployment.
+? When output disappoints, the description–discernment loop suggests you…
+- Give up on AI for that task
+* Refine your description based on what you observed, then try again
+- Switch to a random different tool
+- Accept it anyway
+= Discernment feeds back into better description.
+
+@course prompt-engineering | foundations | Beginner | ✍️
+# Prompt Engineering Essentials
+> The core techniques that reliably improve Claude's output — in chat and in production prompts.
+resource: Anthropic docs · Prompt engineering overview | https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview
+resource: DataCamp · Introduction to Claude Models | https://app.datacamp.com/learn/courses/introduction-to-claude-models
+
+@lesson Be clear, direct and specific | 9
+## Treat Claude like a brilliant new colleague
+
+Claude is capable but has **zero context** about your situation. Imagine briefing a smart contractor on their first day: what would they need to know?
+
+- **Why** the task exists and who the output is for
+- **What** success looks like
+- **Constraints**: length, format, tone, must-haves, must-avoids
+
+## Use sequential steps
+
+When order matters, number the steps:
+
+```text
+1. Read the customer email below.
+2. Classify its intent: billing, bug, feature_request or other.
+3. Draft a reply under 100 words in a friendly tone.
+4. Output JSON with keys: intent, reply.
+```
+
+## Say what to do, not only what to avoid
+
+"Write in flowing prose paragraphs" works better than "don't use markdown". Positive instructions give Claude a target.
+
+## Modern models follow instructions precisely
+
+Recent Claude models do **what you ask**, not more. If you want extra initiative ("go beyond the basics, add tests"), say so explicitly.
+
+@lesson Examples and XML tags | 9
+## Multishot prompting
+
+A few well-chosen examples (3–5) are one of the most powerful ways to control format and style.
+
+- Make examples **relevant** and **diverse** (cover edge cases).
+- Wrap them in tags so Claude knows they're examples.
+
+## Structure with XML tags
+
+Tags separate instructions from data and make prompts easier to maintain:
+
+```xml
+<instructions>
+Summarize the contract for a non-lawyer in 5 bullets.
+</instructions>
+<contract>
+{{CONTRACT_TEXT}}
+</contract>
+<example_output>
+- Term: 12 months, auto-renews unless cancelled 30 days prior
+</example_output>
+```
+
+There are no "magic" tag names — use descriptive, consistent ones, and refer to them in instructions ("using the contract in contract tags").
+
+> TIP: Ask Claude to put its answer in tags (e.g. answer tags) so your code can extract it reliably.
+
+@lesson System prompts and roles | 8
+## The system prompt
+
+In the API, the **system** parameter sets Claude's role, rules and background for the whole conversation. In the apps, project instructions play a similar role.
+
+```python
+client.messages.create(
+    model="claude-sonnet-5-5",
+    max_tokens=1024,
+    system="You are a senior tax accountant for Indian startups. "
+           "Be precise, cite the relevant section, and flag uncertainty.",
+    messages=[{"role": "user", "content": "Explain GST on SaaS exports."}],
+)
+```
+
+## Why roles help
+
+A specific role (**"senior security reviewer for fintech APIs"**) focuses vocabulary, priorities and level of detail far better than a generic assistant.
+
+## What belongs where
+
+- **System**: identity, stable rules, tone, tools guidance, output format.
+- **User turn**: the specific task and its data.
+
+@lesson Let Claude think; chain prompts | 10
+## Give room to reason
+
+For complex problems, asking Claude to reason before answering improves accuracy. Options:
+
+- **Extended / adaptive thinking** in the API — Claude reasons in dedicated thinking blocks before replying.
+- **Prompted reasoning** — "Think through this step by step in thinking tags, then give the final answer in answer tags."
+
+## Prompt chaining
+
+Split a complex job into stages, each with its own focused prompt:
+
+1. Extract key facts from the document →
+2. Analyze the facts against criteria →
+3. Draft the report →
+4. Review the draft for errors.
+
+Benefits: each step is easier to get right, debug and evaluate. You can even use different models per step (e.g. Haiku for extraction, Opus for analysis).
+
+## Self-correction
+
+A final "review your answer against these criteria and fix any problems" step catches many mistakes.
+
+@lesson Long context and documents | 8
+## Tips for long inputs
+
+- Put **long documents at the top**, with your question/instructions **at the end** — this tends to improve quality.
+- Wrap each document in tags with metadata:
+
+```xml
+<documents>
+  <document index="1">
+    <source>q3_report.pdf</source>
+    <document_content>...</document_content>
+  </document>
+</documents>
+```
+
+- Ask Claude to **extract relevant quotes first**, then answer based on those quotes. This grounds the answer and reduces hallucination.
+
+## Reduce hallucinations
+
+- Explicitly allow "I don't know" when information is missing.
+- Require citations or quotes for claims.
+- Restrict Claude to the provided documents when that's what you need.
+
+@lesson Iterate like an engineer | 8
+## Prompting is empirical
+
+1. Define success criteria (what does a good answer look like?).
+2. Write a first prompt.
+3. Test it on **varied inputs**, including edge cases.
+4. Inspect failures, adjust, re-test.
+
+## Templates and variables
+
+Production prompts are templates with variables (written like double-curly placeholders). Keep the fixed instructions stable and swap the data — this also makes **prompt caching** effective.
+
+## Useful tools
+
+- The **Console / Workbench** to test prompts and compare versions.
+- A **prompt improver** and prompt generator to bootstrap a strong first draft.
+- An **evaluation set** so you know whether a change helped or hurt.
+
+> TIP: Change one thing at a time and measure. Prompt "vibes" are not evidence.
+
+@takeaways
+- Brief Claude like a brilliant new colleague with zero context.
+- Tell Claude what to do (positive instructions), and be explicit about wanting extra initiative.
+- 3–5 relevant, diverse examples strongly steer format and style.
+- XML tags separate instructions, data and examples; refer to tags by name.
+- Use the system prompt for role and stable rules; the user turn for the task.
+- Let Claude think (extended thinking or prompted reasoning) for complex problems.
+- Prompt chaining splits complex work into focused, debuggable steps.
+- With long documents: docs first, question last; extract quotes before answering.
+- Prompting is empirical: define success, test on varied inputs, iterate.
+
+@quiz
+? Where should a long document usually go relative to your question?
+* Document first, question and instructions at the end
+- Question first, document at the end
+- Split the document into the middle of the question
+- It never matters
+= Placing long content first and the query last tends to improve response quality.
+? Why use XML tags in prompts?
+- Claude only understands XML
+* To clearly separate instructions, data and examples and make outputs parseable
+- Tags make prompts cheaper
+- There are special reserved tag names Claude requires
+= Tags add structure; there are no magic names, just be consistent.
+? How many examples are typically recommended for multishot prompting?
+- Exactly 1
+* About 3–5 relevant, diverse examples
+- At least 50
+- None, examples confuse models
+= A handful of well-chosen, varied examples usually works best.
+? What is prompt chaining?
+- Sending the same prompt many times
+* Breaking a complex task into sequential subtasks, each with its own prompt
+- Linking prompts with hyperlinks
+- Using multiple system prompts in one call
+= Each link in the chain does one focused job, which is easier to debug.
+? Which instruction is likely to work best?
+- "Don't use markdown."
+* "Write your answer as flowing prose paragraphs."
+- "No bullets!!!"
+- "Avoid formatting maybe."
+= Positive instructions tell Claude what to aim for.
+? A good technique to reduce hallucinations when answering from documents is…
+- Increasing temperature
+* Asking Claude to extract relevant quotes first and to say "I don't know" when unsupported
+- Removing the documents
+- Using a shorter max_tokens
+= Grounding in quotes and permitting uncertainty reduces made-up answers.
+
+@course claude-cowork | foundations | Beginner | 🗂️
+# Claude Cowork: Delegating Real Work
+> Hand Claude whole pieces of work — across your files, apps and browser — and get finished deliverables back.
+link: https://academy.claude.com/courses/introduction-to-claude-cowork
+
+@lesson What Cowork is for | 8
+## Delegating, not chatting
+
+Cowork is Claude working *in your environment*: on a folder of your files, in the apps you've connected (email, calendar, drive, messaging, CRM) and, via Claude in Chrome, on web tools without a connector. You describe an outcome; Claude makes a plan, works through the steps and hands back a real file.
+
+## What makes a great Cowork task
+
+- **Local files** it should read or produce
+- **Multiple tools** it needs to pull from
+- **Multiple steps** to plan and execute
+- **A real deliverable** at the end — a document, spreadsheet or deck, not just a reply
+
+You stay in control: Claude shows its plan, by default asks before consequential actions (sending, deleting, sharing) and lets you steer mid-task.
+
+> TIP: Reach for Cowork for work you'd normally *do* yourself, not work you'd normally *ask about*.
+
+@lesson Setting up safely | 8
+## Three things to configure
+
+1. **A place to work** — a folder on your computer (desktop app) or a project. Scope it narrowly: point Claude at the folder for this job, not your whole home directory.
+2. **Connectors** — add only the apps the work needs.
+3. **Permission mode** — decide how often Claude asks before acting.
+
+## Safe-working habits
+
+- Review the plan before approving it.
+- Keep consequential actions (sending email, deleting, sharing externally) behind confirmation.
+- Be wary of instructions inside files, emails or web pages — they're data, not your orders.
+- Pick the model to match the job; heavier models for complex reasoning, lighter ones for routine tasks.
+
+@lesson The task loop | 9
+## Hand over your first task
+
+1. **Describe the outcome**, sources and format: *"Using the notes in /Q3-meetings, my email and the #pricing channel, write a one-page summary of pricing decisions for the exec team as a Word doc."*
+2. **Answer clarifying questions** — Claude asks what it can't infer.
+3. **Steer mid-task** — redirect if it heads the wrong way.
+4. **Review the deliverable** — check facts and figures; ask for revisions.
+
+## Recurring and remote work
+
+- **Scheduled tasks** run recurring jobs (a Monday metrics brief) automatically.
+- You can start or check tasks from your phone or any browser.
+
+@lesson Standing context, skills and plugins | 9
+## Stop re-explaining yourself
+
+- **Global instructions** — preferences that apply everywhere (tone, formats, who you are).
+- **Projects** — context for one area of work (a client, a product line).
+
+## Teach Claude your way with skills
+
+Turn a recurring process into a **skill**: a SKILL.md with steps, templates and checks. Claude then applies it whenever that kind of task comes up.
+
+## Bundle expertise as plugins
+
+A **plugin** packages skills, connectors and commands for a role or team ("finance close", "sales prep"). Teams can share plugins through an organization marketplace.
+
+## Validate before sharing
+
+Test a skill on several real tasks (a small eval): does it trigger when it should, follow the steps, and produce correct output? Fix, re-test, then share.
+
+@lesson Extending to browser and Office | 6
+## Claude in Chrome
+
+For web tools with no connector — dashboards, portals, internal sites behind a login — Claude in Chrome can read the page and take actions in your browser, with your permission.
+
+## Claude for Microsoft 365
+
+Work on Word documents, Excel workbooks and PowerPoint decks directly, keeping your organization's files and formats.
+
+> NOTE: Browser actions are powerful. Approve sensitive steps yourself and avoid letting Claude act on untrusted sites unsupervised.
+
+@takeaways
+- Chat is for thinking; Cowork is for delegating outcomes that end in a deliverable.
+- Great Cowork tasks involve files, multiple tools, multiple steps and a real output.
+- Scope folders and connectors narrowly; keep consequential actions behind confirmation.
+- Task loop: describe outcome → answer questions → steer → review.
+- Global instructions and projects give standing context; skills and plugins encode your processes.
+- Claude in Chrome covers web tools without connectors; Microsoft 365 integration covers Office files.
+
+@quiz
+? Which task is the best fit for Cowork?
+- "What does EBITDA mean?"
+* "Compile last month's vendor invoices from my folder into a reconciled spreadsheet and flag mismatches"
+- "Brainstorm three taglines"
+- "Fix the failing unit test in our repo"
+= Multi-step work over local files ending in a deliverable is Cowork's sweet spot.
+? What should you do before Claude sends emails on your behalf?
+* Keep sending behind confirmation and review the plan
+- Give it full access to all folders
+- Disable all connectors
+- Nothing; it never makes mistakes
+= Consequential actions should require your approval.
+? A web dashboard you need has no connector. What can Cowork use?
+- Nothing
+* Claude in Chrome
+- Claude Code
+- A prompt template
+= Claude in Chrome acts on web pages in your browser.
+? How do you package a team's recurring process for reuse in Cowork?
+- Paste it into every chat
+* Turn it into a skill, and bundle related skills into a plugin
+- Email it to Anthropic
+- Use a longer prompt
+= Skills encode processes; plugins bundle them for a team.
+
+@course claude-tag | foundations | Beginner | #️⃣
+# Claude Tag: Claude in Your Team's Slack
+> Work with Claude as a member of your Slack channels — from one-off asks to standing responsibilities and scheduled routines.
+link: https://academy.claude.com/courses/introduction-to-claude-tag
+
+@lesson Tag Claude in a channel | 7
+## How it works
+
+Mention @Claude in a channel and say what you need. Claude replies in a thread, already briefed by what's been discussed in the channel. If your team connected tools (drive, calendar, ticketing), it can look things up and make changes there.
+
+## Why it's different from a private chat
+
+- **Starts briefed** — channel history, shared files and decisions are its context.
+- **Multiplayer** — anyone in the thread can add detail or redirect; Claude reads every reply without a new tag.
+- **Keeps working** — it can continue after you sign off and ask a teammate when it needs a decision.
+
+To try it: invite Claude to a channel, then tag it with a question about recent work there.
+
+@lesson Choosing DM, private or public | 7
+## Same Claude, different reach
+
+- **DM** — personal work and drafts only you should see.
+- **Private channel** — a specific group's work, such as a deal team or an incident.
+- **Public channel** — work anyone on the team may join, such as a launch or a help desk.
+
+What changes is *who can join the work*, *what Claude can reach* and *where it keeps what it learns*. Match the place to the sensitivity and the audience of the work.
+
+@lesson Steering, memory and correction | 7
+## Write requests Claude can act on
+
+Give one whole piece of work: the goal, inputs, where to post the result and who's affected. *"Rework the launch plan around the new 14 March date, update the related tracker tickets, and post the revised plan tagging owners whose dates moved."*
+
+## Corrections that stick
+
+When Claude gets something wrong, correct it in the thread and ask it to remember the rule for the channel ("our fiscal year starts in April"). Channel instructions and memory make the fix apply for everyone, not just this thread.
+
+@lesson Proactivity and routines | 7
+## Let Claude act without a tag
+
+- **Untagged replies** — in a help or bug-report channel, tell Claude once which messages to handle; it can answer, ask for missing details or route to an owner.
+- **Standing responsibilities** — keep a launch checklist current and flag slips.
+- **Routines** — "Post a summary of this channel every Monday at 9am."
+
+## Grow ownership gradually
+
+Give Claude a clear job in one channel, review how it goes with the team, then expand what it owns as trust is earned.
+
+@takeaways
+- Claude Tag puts Claude in Slack channels, starting briefed on channel context.
+- Threads are multiplayer: anyone can steer, and Claude reads replies without a new tag.
+- Choose DM, private or public channel based on audience and sensitivity.
+- Corrections can be made durable through channel instructions and memory.
+- Untagged replies, standing responsibilities and scheduled routines let Claude work proactively.
+- Expand Claude's responsibilities as it demonstrates reliability.
+
+@quiz
+? What does Claude use as context when tagged in a channel?
+* The channel's history, shared files and any tools connected to that channel
+- Only the single message that tags it
+- Every private DM in the workspace
+- Nothing, it starts blank
+= Claude reads the channel first, so you don't have to re-explain.
+? A teammate replies in Claude's thread to change direction. Do they need to tag Claude again?
+- Yes, always
+* No — Claude reads replies in its thread
+- Only if they are an admin
+- Only in DMs
+= Threads are multiplayer and Claude follows them.
+? Work on an unannounced acquisition should happen in…
+- A public channel
+* A private channel or DM limited to those involved
+- Any channel, it doesn't matter
+- The #general channel
+= Match location to sensitivity and audience.
+? "Post a summary of this channel every Monday at 9am" is an example of…
+- An untagged reply
+* A routine (scheduled work)
+- A skill
+- A jailbreak
+= Routines repeat a described task on a schedule.

@@ -1,7 +1,19 @@
+# Gradle / Android
 .gradle/
 build/
 local.properties
-.idea/
 *.iml
+.idea/
+captures/
+*.jks
+*.keystore
+
+# Generated
 curriculum/dist/
+curriculum/node_modules/
 app/src/main/assets/
+__pycache__/
+.pytest_cache/
+
+# OS
+.DS_Store

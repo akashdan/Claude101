@@ -1,0 +1,31 @@
+name: Course or question proposal
+description: Propose a new course, lesson, path or batch of questions
+title: "proposal: "
+labels: ["content", "proposal"]
+body:
+  - type: dropdown
+    id: track
+    attributes:
+      label: Learning path
+      options: [Foundations, Builder, Advanced Engineering, Forward Deployed Engineer, Claude Certified Developer Prep, Claude Certified Architect Prep, New path]
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Proposed scope
+      description: Title, learning objectives and an outline of lessons
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Official sources
+      description: Docs, Claude Academy courses or exam guides the content will be based on
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Content rules
+      options:
+        - label: All wording and questions will be original (no copied course text, no real exam items)
+          required: true

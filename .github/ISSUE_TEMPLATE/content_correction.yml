@@ -1,0 +1,37 @@
+name: Content correction
+description: Report a factual error, outdated detail, typo or wrong quiz answer
+title: "content: "
+labels: ["content", "correction"]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Where is it?
+      description: Path › course › lesson or question text
+      placeholder: "Builder › Building with the Claude API › Streaming"
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: What does it say now?
+    validations:
+      required: true
+  - type: textarea
+    id: correct
+    attributes:
+      label: What should it say?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: Link to official docs, course or exam guide that confirms the correction
+      placeholder: https://docs.claude.com/...
+  - type: checkboxes
+    id: pr
+    attributes:
+      label: Contribution
+      options:
+        - label: I'm willing to open a pull request with the fix

@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  content-and-app:
+    name: Validate content and test the app
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: curriculum
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install tooling
+        run: |
+          pip install -r requirements.txt
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Validate curriculum
+        run: python build.py --check
+      - name: Unit tests
+        run: python -m pytest -q tests
+      - name: Build offline bundle
+        run: python build.py --catalog ../docs/CURRICULUM.md
+      - name: Curriculum catalog is up to date
+        run: git diff --exit-code -- ../docs/CURRICULUM.md || (echo "::error::Run 'python curriculum/build.py --catalog docs/CURRICULUM.md' and commit the result." && exit 1)
+      - name: Browser smoke test
+        run: node tests/smoke.mjs dist/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-web-bundle
+          path: curriculum/dist/index.html

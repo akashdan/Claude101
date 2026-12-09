@@ -1,0 +1,27 @@
+name: App bug
+description: Something in the app doesn't work as expected
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Steps to reproduce, and what you expected
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Shown in More › About, or the release tag you installed
+      placeholder: v1.0.12
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      placeholder: Pixel 8, Android 15
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Official Claude courses and certificates
+    url: https://academy.claude.com
+    about: For official course content and certification questions, use Claude Academy.
+  - name: Claude documentation
+    url: https://docs.claude.com
+    about: Product and API reference.

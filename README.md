@@ -14,7 +14,7 @@ A modern, fully offline Android app that takes you from **Claude 101** to the **
 ## Get the APK (no computer setup needed)
 1. Push this folder to GitHub (keep the `.github` folder).
 2. Open the **Actions** tab → "Build APK" runs automatically (or press *Run workflow*).
-3. When it finishes (~4 min), download the **ClaudeAcademy-APK** artifact, unzip it, and open the `.apk` on your phone.
+3. When it finishes (~4 min), open the repo's **Releases** page on your phone and tap **ClaudeAcademy.apk** (or download the ClaudeAcademy-APK artifact from the Actions run).
 4. Allow "Install unknown apps" for your browser/files app when Android asks.
 
 ## Build with Android Studio

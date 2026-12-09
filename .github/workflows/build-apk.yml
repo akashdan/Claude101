@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -33,3 +36,12 @@ jobs:
           path: |
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/apk/release/*.apk
+      - name: Publish APK as a GitHub Release
+        if: github.ref == 'refs/heads/main'
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk ClaudeAcademy.apk
+          gh release create "v1.0.${{ github.run_number }}" ClaudeAcademy.apk \
+            --title "Claude Academy v1.0.${{ github.run_number }}" \
+            --notes "Offline Claude learning app. Download ClaudeAcademy.apk on your Android phone and open it to install (allow installs from your browser when asked)."
+        env:
+          GH_TOKEN: ${{ github.token }}

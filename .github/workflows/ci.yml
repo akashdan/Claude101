@@ -38,7 +38,7 @@ jobs:
         run: git diff --exit-code -- ../docs/CURRICULUM.md || (echo "::error::Run 'python curriculum/build.py --catalog docs/CURRICULUM.md' and commit the result." && exit 1)
       - name: Browser smoke test
         run: node tests/smoke.mjs dist/index.html
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: offline-web-bundle
           path: curriculum/dist/index.html
